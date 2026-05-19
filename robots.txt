@@ -1,0 +1,20 @@
+# robots.txt for 智慧小喇叭
+# https://shiyun-knowledge.com/
+
+User-agent: *
+Allow: /
+
+# 禁止收录后台管理页面
+Disallow: /admin/
+Disallow: /upload.html
+
+# 允许所有搜索引擎收录
+Sitemap: https://shiyun-knowledge.com/sitemap.xml
+
+# 百度搜索引擎优化
+User-agent: Baiduspider
+Allow: /
+
+# Google搜索引擎优化  
+User-agent: Googlebot
+Allow: /

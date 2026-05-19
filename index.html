@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧小喇叭 - 热门知识分享平台 | 书籍感悟 知识分析</title>
+    <meta name="description" content="智慧小喇叭，分享优质书籍、深度感悟和知识分析。上传你的读书笔记，与千万读者一起成长。">
+    <meta name="keywords" content="知识分享,书籍推荐,读书感悟,学习笔记,知识分析,智慧小喇叭">
+    
+    <!-- SEO优化 - 百度收录 -->
+    <meta name="baidu-site-verification" content="your-baidu-verification-code">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <link rel="canonical" href="https://shiyun-knowledge.com/">
+    
+    <!-- Open Graph - 社交分享优化 -->
+    <meta property="og:title" content="智慧小喇叭 - 热门知识分享平台">
+    <meta property="og:description" content="分享优质书籍、深度感悟和知识分析，与千万读者一起成长。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://shiyun-knowledge.com/">
+    <meta property="og:image" content="https://shiyun-knowledge.com/og-image.jpg">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="智慧小喇叭 - 热门知识分享平台">
+    <meta name="twitter:description" content="分享优质书籍、深度感悟和知识分析">
+    <meta name="twitter:image" content="https://shiyun-knowledge.com/og-image.jpg">
+    
+    <!-- 微信分享优化 -->
+    <meta itemprop="name" content="智慧小喇叭 - 热门知识分享平台">
+    <meta itemprop="description" content="分享优质书籍、深度感悟和知识分析">
+    <meta itemprop="image" content="https://shiyun-knowledge.com/og-image.jpg">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        github: {
+                            900: '#0d1117',
+                            800: '#161b22',
+                            700: '#21262d',
+                            600: '#30363d',
+                            500: '#484f58',
+                            400: '#6e7681',
+                            300: '#8b949e',
+                            200: '#c9d1d9',
+                            100: '#f0f6fc',
+                        },
+                        accent: '#58a6ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif; }
+        
+        /* SEO优化 - 结构化数据 */
+        .structured-data { display: none; }
+        
+        /* 微信分享样式 */
+        .wechat-share-mask { 
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+            background: rgba(0,0,0,0.8); z-index: 9999; 
+            display: none; justify-content: center; align-items: center; 
+        }
+        .wechat-share-mask.show { display: flex; }
+    </style>
+</head>
+<body class="bg-github-900">
+    <!-- 结构化数据 - 帮助搜索引擎理解内容 -->
+    <script type="application/ld+json" class="structured-data">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "智慧小喇叭",
+      "url": "https://shiyun-knowledge.com/",
+      "description": "分享优质书籍、深度感悟和知识分析",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://shiyun-knowledge.com/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    
+    <!-- 导航栏 -->
+    <nav class="bg-github-800 border-b border-github-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="/" class="text-2xl font-bold text-white">智慧小喇叭</a>
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="#books" class="text-github-300 hover:text-white transition-colors">书籍</a>
+                        <a href="#insights" class="text-github-300 hover:text-white transition-colors">感悟</a>
+                        <a href="#hot" class="text-github-300 hover:text-white transition-colors">热门</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative hidden sm:block">
+                        <input type="text" placeholder="搜索书籍、感悟..." class="bg-github-900 border border-github-700 rounded-lg pl-10 pr-4 py-2 text-sm text-github-200 focus:border-accent focus:outline-none w-64">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-github-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <button onclick="location.href='upload.html'" class="bg-accent hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        上传书籍
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero区域 -->
+    <section class="relative bg-gradient-to-br from-github-800 via-github-900 to-black py-20 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl md:text-6xl font-bold text-white mb-6">
+                分享知识，<span class="text-accent">传递智慧</span>
+            </h1>
+            <p class="text-xl text-github-300 mb-8 max-w-2xl mx-auto">
+                在智慧小喇叭，上传你的读书笔记，分享深度感悟，与千万读者一起成长
+            </p>
+            <div class="flex items-center justify-center gap-4">
+                <button onclick="location.href='upload.html'" class="bg-accent hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-lg transition-colors text-lg">
+                    开始分享
+                </button>
+                <button onclick="scrollToBooks()" class="bg-github-700 hover:bg-github-600 text-github-200 font-medium py-3 px-8 rounded-lg transition-colors text-lg">
+                    浏览内容
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 热门书籍 -->
+    <section id="books" class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-white">热门书籍</h2>
+                <a href="#more" class="text-accent hover:text-blue-400 transition-colors">查看全部 →</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="bookList"></div>
+        </div>
+    </section>
+    
+    <!-- 精选感悟 -->
+    <section id="insights" class="py-16 px-4 bg-github-800/50">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-white">精选感悟</h2>
+                <a href="#more" class="text-accent hover:text-blue-400 transition-colors">查看全部 →</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="insightList"></div>
+        </div>
+    </section>
+    
+    <!-- 页脚 -->
+    <footer class="bg-github-800 border-t border-github-700 py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-4">智慧小喇叭</h3>
+                    <p class="text-github-400 text-sm">分享知识，传递智慧。让每一个人都能在这里找到成长的力量。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-medium mb-4">快速链接</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#books" class="text-github-400 hover:text-accent text-sm transition-colors">热门书籍</a></li>
+                        <li><a href="#insights" class="text-github-400 hover:text-accent text-sm transition-colors">精选感悟</a></li>
+                        <li><a href="#hot" class="text-github-400 hover:text-accent text-sm transition-colors">热门推荐</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-medium mb-4">支持我们</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-github-400 hover:text-accent text-sm transition-colors">关于我们</a></li>
+                        <li><a href="#" class="text-github-400 hover:text-accent text-sm transition-colors">联系方式</a></li>
+                        <li><a href="#" class="text-github-400 hover:text-accent text-sm transition-colors">投稿须知</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-medium mb-4">关注我们</h4>
+                    <div class="flex gap-4">
+                        <button onclick="shareToWechat()" class="text-github-400 hover:text-accent transition-colors">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8.691 2.188C3.903 2.188 0 5.477 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.822-1.044a.589.589 0 0 1 .492-.098 10.405 10.405 0 0 0 2.592.329c.436 0 .862-.027 1.277-.079a5.06 5.06 0 0 1-.052-.914c0-3.153 3.32-5.691 7.414-5.691.258 0 .513.014.764.037C17.504 4.676 13. reconciliation 2.188 8.691 2.188z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-github-700 pt-8 text-center">
+                <p class="text-github-400 text-sm">&copy; 2026 智慧小喇叭. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 微信分享遮罩 -->
+    <div id="wechatMask" class="wechat-share-mask" onclick="closeWechatShare()">
+        <div class="bg-white rounded-2xl p-8 max-w-sm mx-4 text-center" onclick="event.stopPropagation()">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">分享到微信朋友圈</h3>
+            <div class="bg-gray-100 rounded-lg p-6 mb-4">
+                <p class="text-gray-600">请使用微信扫描二维码分享</p>
+            </div>
+            <button onclick="closeWechatShare()" class="text-gray-500 hover:text-gray-700 transition-colors">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        // 书籍数据
+        const books = [
+            { id: 1, title: '深入理解计算机系统', author: '布莱恩特', category: '技术', views: 5432, likes: 342, image: '📘' },
+            { id: 2, title: 'React 18 完全指南', author: '张三', category: '技术', views: 2341, likes: 189, image: '📗' },
+            { id: 3, title: '算法导论', author: 'CLRS', category: '学习', views: 4321, likes: 267, image: '📕' },
+            { id: 4, title: '设计模式', author: 'GoF', category: '技术', views: 3210, likes: 198, image: '📙' },
+        ];
+        
+        // 感悟数据
+        const insights = [
+            { id: 1, title: '读《深入理解计算机系统》有感', excerpt: '这本书让我真正理解了计算机底层的工作原理...', author: '张三', date: '2026-05-15', likes: 89 },
+            { id: 2, title: 'React 18 并发特性深度解析', excerpt: 'React 18 的并发渲染带来了全新的用户体验...', author: '李四', date: '2026-05-14', likes: 67 },
+            { id: 3, title: '从算法角度看世界', excerpt: '算法不仅仅是代码，更是一种思维方式...', author: '王五', date: '2026-05-13', likes: 124 },
+        ];
+        
+        // 渲染书籍列表
+        const bookList = document.getElementById('bookList');
+        books.forEach(book => {
+            const div = document.createElement('div');
+            div.className = 'bg-github-800 border border-github-700 rounded-lg overflow-hidden hover:border-github-600 transition-colors';
+            div.innerHTML = `
+                <div class="h-48 bg-github-700 flex items-center justify-center text-6xl cursor-pointer" onclick="location.href='book-detail.html?id=${book.id}'">
+                    ${book.image}
+                </div>
+                <div class="p-4">
+                    <h3 class="text-white font-medium mb-2 cursor-pointer hover:text-accent transition-colors" onclick="location.href='book-detail.html?id=${book.id}'">${book.title}</h3>
+                    <p class="text-sm text-github-400 mb-3">${book.author}</p>
+                    <div class="flex items-center justify-between text-sm mb-3">
+                        <span class="text-github-400">${book.views.toLocaleString()} 次阅读</span>
+                        <span class="text-red-400">♥ ${book.likes}</span>
+                    </div>
+                    <button onclick="location.href='read.html?id=${book.id}&ch=1'" class="w-full bg-accent/10 hover:bg-accent/20 text-accent text-sm font-medium py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
+                        开始阅读
+                    </button>
+                </div>
+            `;
+            bookList.appendChild(div);
+        });
+        
+        // 渲染感悟列表
+        const insightList = document.getElementById('insightList');
+        insights.forEach(insight => {
+            const div = document.createElement('div');
+            div.className = 'bg-github-800 border border-github-700 rounded-lg p-6 hover:border-github-600 transition-colors cursor-pointer';
+            div.onclick = () => location.href = `insight-detail.html?id=${insight.id}`;
+            div.innerHTML = `
+                <h3 class="text-white font-medium text-lg mb-3">${insight.title}</h3>
+                <p class="text-github-300 text-sm mb-4 line-clamp-3">${insight.excerpt}</p>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-github-400">${insight.author} · ${insight.date}</span>
+                    <span class="text-red-400">♥ ${insight.likes}</span>
+                </div>
+            `;
+            insightList.appendChild(div);
+        });
+        
+        // 滚动到书籍区域
+        function scrollToBooks() {
+            document.getElementById('books').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 分享到微信
+        function shareToWechat() {
+            document.getElementById('wechatMask').classList.add('show');
+        }
+        
+        function closeWechatShare() {
+            document.getElementById('wechatMask').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

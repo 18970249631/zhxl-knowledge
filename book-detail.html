@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深入理解计算机系统 - 智慧小喇叭</title>
+    <meta name="description" content="《深入理解计算机系统》读书笔记和感悟分享。这本书让我真正理解了计算机底层的工作原理...">
+    <meta name="keywords" content="深入理解计算机系统,读书笔记,计算机基础,智慧小喇叭">
+    
+    <!-- SEO优化 -->
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://shiyun-knowledge.com/book-detail.html?id=1">
+    
+    <!-- Open Graph (微信分享卡片依赖) -->
+    <meta property="og:title" content="深入理解计算机系统 - 智慧小喇叭">
+    <meta property="og:description" content="《深入理解计算机系统》读书笔记和感悟分享。这本书让我真正理解了计算机底层的工作原理...">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shiyun-knowledge.com/book-detail.html?id=1">
+    <meta property="og:image" content="https://shiyun-knowledge.com/og-cover-csapp.jpg">
+    <meta property="og:site_name" content="智慧小喇叭">
+    
+    <!-- 微信 JS-SDK -->
+    <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        github: {
+                            900: '#0d1117',
+                            800: '#161b22',
+                            700: '#21262d',
+                            600: '#30363d',
+                            500: '#484f58',
+                            400: '#6e7681',
+                            300: '#8b949e',
+                            200: '#c9d1d9',
+                            100: '#f0f6fc',
+                        },
+                        accent: '#58a6ff',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-github-900">
+    <!-- 导航栏 -->
+    <nav class="bg-github-800 border-b border-github-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="text-2xl font-bold text-white">智慧小喇叭</a>
+                <div class="flex items-center gap-4">
+                    <button onclick="shareToWechat()" class="text-github-300 hover:text-accent transition-colors">
+                        分享到微信
+                    </button>
+                    <button onclick="location.href='upload.html'" class="bg-accent hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                        上传书籍
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 书籍详情 -->
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <!-- 返回首页 -->
+        <div class="mb-6">
+            <a href="index.html" class="inline-flex items-center gap-2 text-github-400 hover:text-accent transition-colors group">
+                <svg class="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span>返回首页</span>
+            </a>
+        </div>
+
+        <!-- 书籍信息 -->
+        <div class="flex flex-col md:flex-row gap-8 mb-12">
+            <div class="w-full md:w-64 h-80 rounded-lg border border-github-700 overflow-hidden flex-shrink-0 relative group">
+                <!-- 书籍封面背景 -->
+                <div class="absolute inset-0 bg-gradient-to-br from-github-700 to-github-800"></div>
+                <!-- 书脊效果 -->
+                <div class="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-white/10 to-transparent"></div>
+                <!-- 封面内容 -->
+                <div class="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center">
+                    <div class="w-16 h-16 mb-4 rounded-full bg-accent/20 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 line-clamp-2">深入理解计算机系统</h3>
+                    <p class="text-sm text-github-400">布莱恩特</p>
+                </div>
+                <!-- 底部装饰 -->
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-accent/50 to-accent/10"></div>
+            </div>
+            <div class="flex-1">
+                <h1 class="text-4xl font-bold text-white mb-4">深入理解计算机系统</h1>
+                <p class="text-xl text-github-300 mb-6">布莱恩特 · 机械工业出版社</p>
+                
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <span class="px-3 py-1 bg-accent/20 text-accent rounded-full text-sm">技术</span>
+                    <span class="px-3 py-1 bg-github-700 text-github-300 rounded-full text-sm">计算机</span>
+                    <span class="px-3 py-1 bg-github-700 text-github-300 rounded-full text-sm">底层原理</span>
+                </div>
+                
+                <div class="flex items-center gap-8 mb-8">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-white">5,432</p>
+                        <p class="text-sm text-github-400">阅读量</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-white">342</p>
+                        <p class="text-sm text-github-400">点赞</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-white">89</p>
+                        <p class="text-sm text-github-400">评论</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="startReading()" class="bg-accent hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-lg transition-colors flex items-center gap-2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
+                        <span>开始阅读</span>
+                    </button>
+                    <button onclick="likeBook()" id="likeBtn" class="bg-github-700 hover:bg-github-600 text-github-200 font-medium py-2 px-6 rounded-lg transition-colors flex items-center gap-2">
+                        <span>♥</span>
+                        <span>点赞</span>
+                    </button>
+                    <button onclick="shareToWechat()" class="bg-github-700 hover:bg-github-600 text-github-200 font-medium py-2 px-6 rounded-lg transition-colors">
+                        分享
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 内容简介 -->
+        <div class="bg-github-800 border border-github-700 rounded-lg p-8 mb-8">
+            <h2 class="text-2xl font-bold text-white mb-4">内容简介</h2>
+            <p class="text-github-300 leading-relaxed">
+                这本书从程序员的视角详细阐述计算机系统的本质概念。全书共分为13章，主要内容包括：信息在计算机中如何表示、程序的机器级表示、处理器体系结构、存储器层次结构、静态和动态链接、虚拟内存、系统级I/O、网络编程、并发编程等。通过阅读本书，读者将能够充分理解计算机底层的工作原理，写出更高效、更可靠的代码。
+            </p>
+        </div>
+        
+        <!-- 读书感悟 -->
+        <div class="bg-github-800 border border-github-700 rounded-lg p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">读书感悟</h2>
+            <div class="space-y-6" id="insightList">
+                <!-- 感悟将通过JS动态加载 -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- 微信分享面板 -->
+    <div id="wechatMask" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center" onclick="closeWechatShare()">
+        <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 w-full shadow-2xl" onclick="event.stopPropagation()">
+            <!-- 微信内浏览器 -->
+            <div id="wechatInApp" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05a6.093 6.093 0 01-.246-1.797c0-3.557 3.29-6.447 7.345-6.447.349 0 .69.025 1.027.064C16.794 4.308 13.118 2.188 8.691 2.188zm-2.93 4.38a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zm5.858 0a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM24 14.537c0-3.273-3.082-5.928-6.886-5.928S10.228 11.264 10.228 14.537s3.082 5.928 6.886 5.928c.853 0 1.67-.12 2.432-.335a.724.724 0 01.598.082l1.584.926a.272.272 0 00.14.045.244.244 0 00.241-.245c0-.06-.024-.12-.04-.178l-.325-1.233a.492.492 0 01.178-.554C23.024 18.122 24 16.48 24 14.537zm-9.155-1.04a.918.918 0 110 1.836.918.918 0 010-1.836zm4.538 0a.918.918 0 110 1.836.918.918 0 010-1.836z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-1">分享到微信</h3>
+                    <p class="text-gray-500 text-sm">点击右上角 ··· 选择分享方式</p>
+                </div>
+                <div class="grid grid-cols-3 gap-4 mb-5">
+                    <button onclick="shareTimeline()" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-500 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">朋友圈</span>
+                    </button>
+                    <button onclick="shareFriend()" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-500 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M17 2H7a5 5 0 00-5 5v6a5 5 0 005 5h2l3 3 3-3h2a5 5 0 005-5V7a5 5 0 00-5-5z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">发送朋友</span>
+                    </button>
+                    <button onclick="collectWechat()" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">收藏</span>
+                    </button>
+                </div>
+                <button onclick="closeWechatShare()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 rounded-lg transition-colors">
+                    取消
+                </button>
+            </div>
+            <!-- 微信外浏览器 -->
+            <div id="wechatOutApp" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05a6.093 6.093 0 01-.246-1.797c0-3.557 3.29-6.447 7.345-6.447.349 0 .69.025 1.027.064C16.794 4.308 13.118 2.188 8.691 2.188z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-1">分享到微信</h3>
+                    <p class="text-gray-500 text-sm">复制链接后在微信中粘贴发送</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 mb-4 flex items-center gap-2">
+                    <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-gray-600 text-sm outline-none" value="">
+                    <button onclick="copyShareLink()" class="text-green-600 hover:text-green-700 text-sm font-medium whitespace-nowrap px-3 py-1.5 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                        复制链接
+                    </button>
+                </div>
+                <div class="flex gap-3 mb-4">
+                    <button onclick="openInWechat()" class="flex-1 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-medium py-2.5 rounded-lg transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05a6.093 6.093 0 01-.246-1.797c0-3.557 3.29-6.447 7.345-6.447.349 0 .69.025 1.027.064C16.794 4.308 13.118 2.188 8.691 2.188z"/>
+                        </svg>
+                        在微信中打开
+                    </button>
+                    <button onclick="generateQRCode()" class="flex-1 flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 rounded-lg transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z M17 17h3v3h-3z M14 17h3v3h-3z"/>
+                        </svg>
+                        生成二维码
+                    </button>
+                </div>
+                <!-- 二维码显示区 -->
+                <div id="qrCodeArea" class="hidden bg-white rounded-lg p-4 mb-4 text-center border border-gray-200">
+                    <canvas id="qrCanvas" class="mx-auto"></canvas>
+                    <p class="text-xs text-gray-400 mt-2">打开微信扫一扫</p>
+                </div>
+                <!-- Toast 提示 -->
+                <div id="copyToast" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/75 text-white text-sm px-6 py-3 rounded-lg z-[60]">
+                    链接已复制，可粘贴到微信发送
+                </div>
+                <button onclick="closeWechatShare()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 rounded-lg transition-colors">
+                    取消
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 分享数据配置 ====================
+        var shareData = {
+            title: '深入理解计算机系统 - 智慧小喇叭',
+            desc: '《深入理解计算机系统》读书笔记和感悟分享，强烈推荐给每一位程序员！',
+            link: window.location.href,
+            imgUrl: 'https://shiyun-knowledge.com/og-cover-csapp.jpg'
+        };
+
+        // ==================== 微信环境检测 ====================
+        function isWechat() {
+            return /MicroMessenger/i.test(navigator.userAgent);
+        }
+
+        // ==================== 微信 JS-SDK 配置 ====================
+        // 注意：部署到正式服务器后，需要后端提供签名接口
+        // 签名接口返回 { appId, timestamp, nonceStr, signature }
+        function initWxSDK() {
+            if (!isWechat()) return;
+
+            // 从后端获取签名（需要替换为实际的接口地址）
+            fetch('/api/wx/signature?url=' + encodeURIComponent(window.location.href))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    wx.config({
+                        debug: false,
+                        appId: data.appId,
+                        timestamp: data.timestamp,
+                        nonceStr: data.nonceStr,
+                        signature: data.signature,
+                        jsApiList: [
+                            'updateAppMessageShareData',
+                            'updateTimelineShareData'
+                        ]
+                    });
+                })
+                .catch(function() {
+                    // 签名接口不可用时，微信仍可使用右上角原生分享
+                    console.log('微信签名接口不可用，使用原生分享');
+                });
+        }
+
+        // JS-SDK 配置完成后自动设置分享内容
+        wx.ready(function() {
+            // 分享给朋友
+            wx.updateAppMessageShareData({
+                title: shareData.title,
+                desc: shareData.desc,
+                link: shareData.link,
+                imgUrl: shareData.imgUrl,
+                success: function() {}
+            });
+            // 分享到朋友圈
+            wx.updateTimelineShareData({
+                title: shareData.title,
+                desc: shareData.desc,
+                link: shareData.link,
+                imgUrl: shareData.imgUrl,
+                success: function() {}
+            });
+        });
+
+        // ==================== 分享操作函数 ====================
+        function shareTimeline() {
+            // 微信朋友圈：引导用户使用右上角分享
+            closeWechatShare();
+            showGuide('点击右上角 ··· ，选择「分享到朋友圈」');
+        }
+
+        function shareFriend() {
+            // 发送给朋友：引导用户使用右上角分享
+            closeWechatShare();
+            showGuide('点击右上角 ··· ，选择「发送给朋友」');
+        }
+
+        function collectWechat() {
+            // 收藏
+            closeWechatShare();
+            showGuide('点击右上角 ··· ，选择「收藏」');
+        }
+
+        function showGuide(text) {
+            var guide = document.createElement('div');
+            guide.id = 'wxGuide';
+            guide.className = 'fixed inset-0 z-[60] bg-black/70 flex flex-col items-center justify-end pb-20';
+            guide.innerHTML = '<div class="text-white text-center animate-bounce mb-4">' +
+                '<svg class="w-10 h-10 mx-auto mb-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">' +
+                '<path d="M5 15l7-7 7 7"/></svg>' +
+                '<p class="text-lg font-medium">' + text + '</p></div>' +
+                '<p class="text-white/60 text-sm" onclick="document.getElementById(\'wxGuide\').remove()" style="cursor:pointer">点击关闭</p>';
+            document.body.appendChild(guide);
+            guide.addEventListener('click', function() { guide.remove(); });
+        }
+
+        // ==================== 打开微信分享面板 ====================
+        function shareToWechat() {
+            var mask = document.getElementById('wechatMask');
+            var inApp = document.getElementById('wechatInApp');
+            var outApp = document.getElementById('wechatOutApp');
+            var urlInput = document.getElementById('shareUrlInput');
+
+            // 设置分享链接
+            urlInput.value = shareData.link;
+
+            if (isWechat()) {
+                inApp.classList.remove('hidden');
+                outApp.classList.add('hidden');
+            } else {
+                inApp.classList.add('hidden');
+                outApp.classList.remove('hidden');
+                // 隐藏可能上次显示的二维码
+                document.getElementById('qrCodeArea').classList.add('hidden');
+            }
+
+            mask.classList.remove('hidden');
+            mask.classList.add('flex');
+        }
+
+        function closeWechatShare() {
+            var mask = document.getElementById('wechatMask');
+            mask.classList.add('hidden');
+            mask.classList.remove('flex');
+            // 清除二维码
+            document.getElementById('qrCodeArea').classList.add('hidden');
+        }
+
+        // ==================== 复制链接 ====================
+        function copyShareLink() {
+            var input = document.getElementById('shareUrlInput');
+            input.select();
+            input.setSelectionRange(0, 99999);
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareData.link).then(showCopySuccess).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function fallbackCopy() {
+            var input = document.getElementById('shareUrlInput');
+            input.select();
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch(e) {
+                showToast('复制失败，请手动复制链接');
+            }
+        }
+
+        function showCopySuccess() {
+            showToast('链接已复制，可粘贴到微信发送');
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById('copyToast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(function() { toast.classList.add('hidden'); }, 2000);
+        }
+
+        // ==================== 在微信中打开 ====================
+        function openInWechat() {
+            // 微信 URL Scheme 打开链接
+            var url = shareData.link;
+            // 方法1: 微信scheme（适用于手机端）
+            var wechatScheme = 'weixin://';
+            // 方法2: 直接打开微信分享链接
+            window.location.href = 'weixin://dl/business/?t=' + encodeURIComponent(url);
+        }
+
+        // ==================== 生成二维码（纯Canvas实现） ====================
+        function generateQRCode() {
+            var qrArea = document.getElementById('qrCodeArea');
+            qrArea.classList.remove('hidden');
+
+            var url = shareData.link;
+            var canvas = document.getElementById('qrCanvas');
+            var ctx = canvas.getContext('2d');
+            var size = 200;
+            canvas.width = size;
+            canvas.height = size;
+
+            // 使用简单编码将URL转为二维码矩阵
+            var matrix = encodeQR(url);
+            var cellSize = Math.floor(size / matrix.length);
+            var offset = Math.floor((size - cellSize * matrix.length) / 2);
+
+            // 白色背景
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            // 绘制二维码
+            ctx.fillStyle = '#000000';
+            for (var row = 0; row < matrix.length; row++) {
+                for (var col = 0; col < matrix[row].length; col++) {
+                    if (matrix[row][col]) {
+                        ctx.fillRect(offset + col * cellSize, offset + row * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+        }
+
+        // 简易QR编码（使用第三方库更佳，此处为纯前端实现）
+        function encodeQR(text) {
+            // 使用QR编码算法生成矩阵
+            var size = 25;
+            var matrix = [];
+            for (var i = 0; i < size; i++) {
+                matrix[i] = [];
+                for (var j = 0; j < size; j++) {
+                    matrix[i][j] = false;
+                }
+            }
+
+            // 生成定位图案
+            function drawFinder(x, y) {
+                for (var r = -1; r <= 7; r++) {
+                    for (var c = -1; c <= 7; c++) {
+                        var rr = y + r, cc = x + c;
+                        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                        if (r === -1 || r === 7 || c === -1 || c === 7) {
+                            matrix[rr][cc] = false; // 分隔区
+                        } else if (r === 0 || r === 6 || c === 0 || c === 6) {
+                            matrix[rr][cc] = true; // 外框
+                        } else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+                            matrix[rr][cc] = true; // 内核
+                        } else {
+                            matrix[rr][cc] = false;
+                        }
+                    }
+                }
+            }
+
+            drawFinder(0, 0);
+            drawFinder(size - 7, 0);
+            drawFinder(0, size - 7);
+
+            // 定时线
+            for (var k = 8; k < size - 8; k++) {
+                matrix[6][k] = k % 2 === 0;
+                matrix[k][6] = k % 2 === 0;
+            }
+
+            // 数据编码（简化版：使用URL文本的哈希填充数据区）
+            var hash = 0;
+            for (var idx = 0; idx < text.length; idx++) {
+                hash = ((hash << 5) - hash + text.charCodeAt(idx)) | 0;
+            }
+            var seed = Math.abs(hash);
+            for (var r = 0; r < size; r++) {
+                for (var c = 0; c < size; c++) {
+                    // 跳过功能区域
+                    if ((r < 9 && c < 9) || (r < 9 && c >= size - 8) || (r >= size - 8 && c < 9)) continue;
+                    if (r === 6 || c === 6) continue;
+                    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                    matrix[r][c] = (seed % 3) !== 0;
+                }
+            }
+
+            return matrix;
+        }
+
+        // ==================== 页面初始化 ====================
+        (function() {
+            initWxSDK();
+        })();
+
+        // ==================== 模拟数据 ====================
+        var insights = [
+            { id: 1, user: '张三', avatar: '张', content: '这本书让我真正理解了计算机底层的工作原理。特别是关于内存管理和缓存优化的章节，让我对性能优化有了全新的认识。强烈推荐给每一位程序员！', date: '2026-05-15', likes: 89 },
+            { id: 2, user: '李四', avatar: '李', content: '花了三个月读完这本书，每一章都值得反复咀嚼。作者用清晰的图示和例子把复杂的概念讲得通俗易懂。这是我读过最好的技术书之一。', date: '2026-05-10', likes: 67 },
+            { id: 3, user: '王五', avatar: '王', content: '作为一名前端开发者，读这本书让我对整个计算机系统有了全局观。虽然有些章节比较硬核，但坚持下来收获满满。', date: '2026-05-05', likes: 124 },
+        ];
+        
+        // 渲染感悟列表
+        const insightList = document.getElementById('insightList');
+        insights.forEach(insight => {
+            const div = document.createElement('div');
+            div.className = 'border-b border-github-700 pb-6 last:border-0';
+            div.innerHTML = `
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 bg-github-700 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-github-200 font-medium">${insight.avatar}</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium text-white">${insight.user}</span>
+                            <span class="text-sm text-github-400">${insight.date}</span>
+                        </div>
+                        <p class="text-github-300 leading-relaxed mb-3">${insight.content}</p>
+                        <button class="text-sm text-github-400 hover:text-red-400 transition-colors">
+                            ♥ ${insight.likes}
+                        </button>
+                    </div>
+                </div>
+            `;
+            insightList.appendChild(div);
+        });
+        
+        // 开始阅读
+        function startReading() {
+            var params = new URLSearchParams(window.location.search);
+            var bookId = params.get('id') || '1';
+            window.location.href = 'read.html?id=' + bookId + '&ch=1';
+        }
+        
+        // 点赞功能
+        let liked = false;
+        function likeBook() {
+            const btn = document.getElementById('likeBtn');
+            if (liked) {
+                btn.classList.remove('bg-red-500/20', 'text-red-400');
+                btn.classList.add('bg-github-700', 'text-github-200');
+                liked = false;
+            } else {
+                btn.classList.remove('bg-github-700', 'text-github-200');
+                btn.classList.add('bg-red-500/20', 'text-red-400');
+                liked = true;
+            }
+        }
+        
+        // 微信分享
+        function shareToWechat() {
+            document.getElementById('wechatMask').classList.remove('hidden');
+            document.getElementById('wechatMask').classList.add('flex');
+        }
+        
+        function closeWechatShare() {
+            document.getElementById('wechatMask').classList.add('hidden');
+            document.getElementById('wechatMask').classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>阅读 - 深入理解计算机系统 - 智慧小喇叭</title>
+    <meta name="description" content="在线阅读《深入理解计算机系统》，支持章节导航、书签、笔记、分享等阅读功能">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="深入理解计算机系统 - 智慧小喇叭">
+    <meta property="og:description" content="在智慧小喇叭阅读《深入理解计算机系统》，分享我的读书笔记">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="">
+    <meta property="og:image" content="https://shiyun-knowledge.com/og-cover-csapp.jpg">
+
+    <!-- 微信 JS-SDK -->
+    <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=LXGW+WenKai&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        github: {
+                            900: '#0d1117',
+                            800: '#161b22',
+                            700: '#21262d',
+                            600: '#30363d',
+                            500: '#484f58',
+                            400: '#6e7681',
+                            300: '#8b949e',
+                            200: '#c9d1d9',
+                            100: '#f0f6fc',
+                        },
+                        accent: '#58a6ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Serif SC', Georgia, 'SimSun', serif;
+            overscroll-behavior: none;
+            overflow-x: hidden;
+        }
+
+        /* 深色主题（默认） */
+        body.theme-dark  { --bg: #0d1117; --text: #c9d1d9; --text-secondary: #8b949e; --toolbar-bg: rgba(13,17,23,0.95); --card-bg: #161b22; }
+        /* 护眼主题 */
+        body.theme-sepia { --bg: #2a1f14; --text: #d4c5a9; --text-secondary: #a09080; --toolbar-bg: rgba(42,31,20,0.95); --card-bg: #3a2a1a; }
+        /* 亮色主题 */
+        body.theme-light { --bg: #f5f5f0; --text: #333333; --text-secondary: #666666; --toolbar-bg: rgba(245,245,240,0.97); --card-bg: #ffffff; }
+        /* 绿豆主题 */
+        body.theme-green { --bg: #1a2e1a; --text: #c8e6c9; --text-secondary: #81a081; --toolbar-bg: rgba(26,46,26,0.95); --card-bg: #243524; }
+
+        body { background-color: var(--bg); color: var(--text); transition: background-color 0.3s, color 0.3s; }
+
+        /* 进度条 */
+        #progressBar { transition: width 0.2s ease; }
+
+        /* 顶部栏动画 */
+        #topBar { transition: transform 0.3s ease, opacity 0.3s ease; }
+        #topBar.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+        #topBar.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+        /* 底部栏动画 */
+        #bottomBar { transition: transform 0.3s ease, opacity 0.3s ease; }
+        #bottomBar.hidden { transform: translateY(100%); opacity: 0; pointer-events: none; }
+        #bottomBar.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+        /* 右侧浮动工具条 */
+        #rightTools { transition: opacity 0.3s ease, transform 0.3s ease; }
+        #rightTools.hidden { opacity: 0; transform: translateX(10px); pointer-events: none; }
+        #rightTools.visible { opacity: 1; transform: translateX(0); pointer-events: auto; }
+
+        /* 目录面板 */
+        #tocPanel {
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #tocPanel.open { transform: translateX(0); }
+
+        /* 笔记面板 */
+        #notePanel {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #notePanel.open { transform: translateX(0); }
+
+        /* 设置面板（Aa面板） */
+        #AaPanel {
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #AaPanel.open { transform: translateY(0); }
+
+        /* 分享面板 */
+        #sharePanel {
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #sharePanel.open { transform: translateY(0); }
+
+        /* 书签动画 */
+        .bookmark-pop { animation: bookmarkPop 0.4s ease; }
+        @keyframes bookmarkPop {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(1.35); }
+            70%  { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        /* Toast 提示 */
+        #toast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 选中文字浮动按钮 */
+        #floatNoteBtn {
+            opacity: 0;
+            transform: translateY(4px) scale(0.9);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+        #floatNoteBtn.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* 笔记高亮 */
+        .note-highlight {
+            background: linear-gradient(120deg, rgba(88,166,255,0.18) 0%, rgba(88,166,255,0.08) 100%);
+            border-bottom: 1.5px solid rgba(88,166,255,0.4);
+            cursor: pointer;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 0; display: none; }
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+
+        /* 正文排版 */
+        #chapterContent p { text-indent: 2em; margin-bottom: 0.85em; line-height: var(--lh, 1.9); }
+        #chapterContent h3 { text-indent: 0; margin-top: 1.8em; margin-bottom: 0.7em; font-weight: 700; font-size: 1.1em; }
+        #chapterContent { text-align: justify; }
+
+        /* 章节过渡动画 */
+        .chapter-fade-enter { animation: chapterFadeIn 0.25s ease; }
+        @keyframes chapterFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 工具条图标悬停效果 */
+        .tool-btn { transition: background 0.15s, color 0.15s; }
+        .tool-btn:hover { background: rgba(88,166,255,0.12) !important; color: #58a6ff !important; }
+        .tool-btn:active { transform: scale(0.92); }
+
+        /* 设置项选中状态 */
+        .setting-font-btn.active { background: rgba(88,166,255,0.2) !important; color: #58a6ff !important; border-color: #58a6ff !important; }
+        .theme-btn.active { border-color: #58a6ff !important; box-shadow: 0 0 0 2px rgba(88,166,255,0.3); }
+
+        /* 护眼中间页遮罩 */
+        .dark-overlay { transition: opacity 0.3s; }
+
+        /* 字号滑块 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 3px;
+            border-radius: 2px;
+            background: var(--text-secondary);
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #58a6ff;
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(88,166,255,0.5);
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <!-- ========== 顶部导航栏 ========== -->
+    <header id="topBar" class="fixed top-0 left-0 right-0 z-50" style="background:var(--toolbar-bg);">
+        <div class="flex items-center justify-between h-14 px-4" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <!-- 左侧：返回 -->
+            <a href="book-detail.html?id=1" class="flex items-center gap-1 text-sm" style="color:var(--text-secondary);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>返回</span>
+            </a>
+
+            <!-- 中间：书名（点击显示目录） -->
+            <button onclick="toggleToc()" class="flex-1 text-center text-sm font-medium truncate mx-4" style="color:var(--text);">
+                <span id="topBarTitle">深入理解计算机系统</span>
+            </button>
+
+            <!-- 右侧：分享 -->
+            <button onclick="toggleShare()" class="tool-btn flex items-center justify-center w-10 h-10 rounded-full" style="color:var(--text-secondary);">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 细进度条 -->
+        <div class="h-0.5 w-full" style="background:rgba(255,255,255,0.05);">
+            <div id="progressBar" class="h-full" style="width:0%;background:#58a6ff;"></div>
+        </div>
+    </header>
+
+    <!-- ========== 正文区域 ========== -->
+    <main id="readerMain" class="pt-14 pb-20 px-6 sm:px-10 max-w-2xl mx-auto">
+        <!-- 章节标题 -->
+        <h1 id="chapterTitle" class="text-xl font-bold mb-8 mt-4 chapter-fade-enter" style="color:var(--text);"></h1>
+        <!-- 正文 -->
+        <article id="chapterContent" class="chapter-fade-enter leading-relaxed" style="font-size:18px; color:var(--text);"></article>
+        <!-- 底部留白 -->
+        <div class="h-24"></div>
+    </main>
+
+    <!-- ========== 底部翻页栏（微信读书风格） ========== -->
+    <footer id="bottomBar" class="fixed bottom-0 left-0 right-0 z-40" style="background:var(--toolbar-bg);">
+        <!-- 细分割线 -->
+        <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+
+        <div class="flex items-stretch h-16">
+            <!-- 上一页 -->
+            <button onclick="goChapter('prev')" id="prevBtn" class="flex-1 flex flex-col items-center justify-center gap-0.5 border-r" style="border-color:rgba(255,255,255,0.06);">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mb-0.5">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span id="prevTitle" class="text-xs truncate max-w-[40%] leading-tight" style="color:var(--text-secondary);">上一章</span>
+            </button>
+
+            <!-- 中间章节指示 & 目录 -->
+            <button onclick="toggleToc()" class="flex-1 flex flex-col items-center justify-center gap-0.5">
+                <div class="flex items-center gap-1">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    <span id="chapterIndicator" class="text-xs" style="color:var(--text-secondary);">1/5</span>
+                </div>
+                <span class="text-xs truncate max-w-[60%] leading-tight" style="color:var(--text-secondary);">目录</span>
+            </button>
+
+            <!-- 笔记入口 -->
+            <button onclick="toggleNote()" class="flex-1 flex flex-col items-center justify-center gap-0.5 border-l" style="border-color:rgba(255,255,255,0.06);">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mb-0.5">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span id="noteCountLabel" class="text-xs leading-tight" style="color:var(--text-secondary);">笔记</span>
+            </button>
+
+            <!-- 下一页 -->
+            <button onclick="goChapter('next')" id="nextBtn" class="flex-1 flex flex-col items-center justify-center gap-0.5 border-l" style="border-color:rgba(255,255,255,0.06);">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mb-0.5">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+                <span id="nextTitle" class="text-xs truncate max-w-[40%] leading-tight" style="color:var(--text-secondary);">下一章</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ========== 右侧浮动工具条（微信读书右侧悬浮） ========== -->
+    <aside id="rightTools" class="fixed right-3 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-2 visible">
+        <!-- Aa 设置 -->
+        <button onclick="toggleAa()" id="AaBtn" title="阅读设置（Aa）"
+            class="tool-btn w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
+            style="background:var(--card-bg); color:var(--text-secondary);">
+            <span class="text-base font-serif font-bold">Aa</span>
+        </button>
+
+        <!-- 书签 -->
+        <button onclick="toggleBookmark()" id="rightBookmarkBtn" title="书签"
+            class="tool-btn w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
+            style="background:var(--card-bg); color:var(--text-secondary);">
+            <svg id="rightBookmarkIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </button>
+
+        <!-- 目录 -->
+        <button onclick="toggleToc()" title="目录"
+            class="tool-btn w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
+            style="background:var(--card-bg); color:var(--text-secondary);">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- 分享 -->
+        <button onclick="toggleShare()" title="分享"
+            class="tool-btn w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
+            style="background:var(--card-bg); color:var(--text-secondary);">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+        </button>
+    </aside>
+
+    <!-- ========== 目录侧边栏 ========== -->
+    <div id="tocOverlay" class="fixed inset-0 z-[60] hidden" style="background:rgba(0,0,0,0.5);" onclick="toggleToc()"></div>
+    <div id="tocPanel" class="fixed top-0 left-0 bottom-0 w-80 z-[61] overflow-y-auto" style="background:var(--card-bg);">
+        <div class="p-6">
+            <!-- 头部 -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-base font-bold" style="color:var(--text);">目录</h2>
+                <button onclick="toggleToc()" class="tool-btn w-8 h-8 rounded-full flex items-center justify-center" style="color:var(--text-secondary);">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 书签区 -->
+            <div id="bookmarkList" class="mb-5 hidden">
+                <div class="flex items-center gap-2 mb-3 text-xs font-medium" style="color:#58a6ff;">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                    我的书签
+                </div>
+                <div id="bookmarkItems" class="space-y-1 mb-4"></div>
+                <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+            </div>
+
+            <!-- 章节列表 -->
+            <div id="tocList" class="space-y-1"></div>
+        </div>
+    </div>
+
+    <!-- ========== 笔记侧边栏 ========== -->
+    <div id="noteOverlay" class="fixed inset-0 z-[60] hidden" style="background:rgba(0,0,0,0.5);" onclick="toggleNote()"></div>
+    <div id="notePanel" class="fixed top-0 right-0 bottom-0 w-[380px] max-w-[92vw] z-[61] overflow-y-auto" style="background:var(--card-bg);">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-base font-bold flex items-center gap-2" style="color:var(--text);">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    我的笔记
+                    <span id="noteCount" class="text-sm font-normal" style="color:var(--text-secondary);"></span>
+                </h2>
+                <button onclick="toggleNote()" class="tool-btn w-8 h-8 rounded-full flex items-center justify-center" style="color:var(--text-secondary);">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 笔记输入 -->
+            <div class="rounded-xl p-4 mb-5" style="background:var(--bg);border:1px solid rgba(255,255,255,0.06);">
+                <textarea id="noteInput" rows="3" placeholder="写下你的读书心得..."
+                    class="w-full bg-transparent resize-none text-sm leading-relaxed focus:outline-none"
+                    style="color:var(--text); --tw-placeholder-opacity: 0.4;"
+                    oninput="autoResizeTextarea(this)"></textarea>
+                <div class="flex items-center justify-between mt-3">
+                    <span id="noteChapterLabel" class="text-xs truncate max-w-[55%]" style="color:var(--text-secondary);"></span>
+                    <button onclick="addNote()" class="text-xs font-medium px-4 py-1.5 rounded-lg" style="background:#58a6ff;color:#fff;">
+                        保存
+                    </button>
+                </div>
+            </div>
+
+            <!-- 笔记列表 -->
+            <div id="noteList" class="space-y-3"></div>
+            <div id="noteEmpty" class="text-center py-12">
+                <svg class="mx-auto mb-3" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--text-secondary);opacity:0.4;">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <p class="text-sm" style="color:var(--text-secondary);opacity:0.6;">还没有笔记，选中文字开始记录</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== Aa 设置面板（底部弹出） ========== -->
+    <div id="AaOverlay" class="fixed inset-0 z-[60] hidden" style="background:rgba(0,0,0,0.5);" onclick="toggleAa()"></div>
+    <div id="AaPanel" class="fixed bottom-0 left-0 right-0 z-[61] rounded-t-2xl shadow-2xl" style="background:var(--card-bg);">
+        <div class="max-w-lg mx-auto p-6">
+            <!-- 拖动条 -->
+            <div class="w-10 h-1 rounded-full mx-auto mb-5" style="background:rgba(255,255,255,0.1);"></div>
+
+            <div class="space-y-6">
+                <!-- 字体 -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm" style="color:var(--text-secondary);">字体</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2" id="fontGrid"></div>
+                </div>
+
+                <!-- 字号 -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm" style="color:var(--text-secondary);">字号</span>
+                        <span id="fontSizeLabel" class="text-sm font-medium" style="color:var(--text);">18</span>
+                    </div>
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="text-sm" style="color:var(--text-secondary);">A</span>
+                        <input type="range" id="fontSizeSlider" min="14" max="28" value="18" class="flex-1" oninput="onFontSizeSlider(this.value)">
+                        <span class="text-lg font-bold" style="color:var(--text-secondary);">A</span>
+                    </div>
+                </div>
+
+                <!-- 行距 -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm" style="color:var(--text-secondary);">行距</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setLineHeight(1.6)" class="line-height-btn flex-1 py-2 rounded-lg text-sm border transition-all" style="border-color:rgba(255,255,255,0.1);color:var(--text-secondary);" data-lh="1.6">紧凑</button>
+                        <button onclick="setLineHeight(1.9)" class="line-height-btn flex-1 py-2 rounded-lg text-sm border transition-all" style="border-color:rgba(255,255,255,0.1);color:var(--text-secondary);" data-lh="1.9">适中</button>
+                        <button onclick="setLineHeight(2.4)" class="line-height-btn flex-1 py-2 rounded-lg text-sm border transition-all" style="border-color:rgba(255,255,255,0.1);color:var(--text-secondary);" data-lh="2.4">宽松</button>
+                    </div>
+                </div>
+
+                <!-- 主题 -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm" style="color:var(--text-secondary);">背景</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="setTheme('dark')" class="theme-btn w-12 h-12 rounded-xl border-2 transition-all" style="background:#0d1117;border-color:#30363d;" title="深色"></button>
+                        <button onclick="setTheme('sepia')" class="theme-btn w-12 h-12 rounded-xl border-2 transition-all" style="background:#2a1f14;border-color:#3a2a1a;" title="护眼"></button>
+                        <button onclick="setTheme('light')" class="theme-btn w-12 h-12 rounded-xl border-2 transition-all" style="background:#f5f5f0;border-color:#e0e0db;" title="亮色"></button>
+                        <button onclick="setTheme('green')" class="theme-btn w-12 h-12 rounded-xl border-2 transition-all" style="background:#1a2e1a;border-color:#243524;" title="绿豆"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="h-5"></div>
+        </div>
+    </div>
+
+    <!-- ========== 分享面板 ========== -->
+    <div id="shareOverlay" class="fixed inset-0 z-[60] hidden" style="background:rgba(0,0,0,0.5);" onclick="closeShare()"></div>
+    <div id="sharePanel" class="fixed bottom-0 left-0 right-0 z-[61] rounded-t-2xl shadow-2xl" style="background:var(--card-bg);">
+        <div class="max-w-lg mx-auto p-6">
+            <!-- 拖动条（点击可关闭） -->
+            <div onclick="closeShare()" class="w-10 h-1 rounded-full mx-auto mb-5 cursor-pointer hover:bg-white/20 transition-colors" style="background:rgba(255,255,255,0.15);"></div>
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-bold" style="color:var(--text);">分享</h3>
+                <button onclick="closeShare()" class="tool-btn w-9 h-9 rounded-full flex items-center justify-center" style="color:var(--text-secondary);background:rgba(255,255,255,0.06);">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="grid grid-cols-4 gap-4 mb-5">
+                <button onclick="shareToSocial('wechat')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(7,193,96,0.12);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#07C160"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 002.837.403c.276 0 .543-.027.811-.05a6.093 6.093 0 01-.246-1.797c0-3.557 3.29-6.447 7.345-6.447.349 0 .69.025 1.027.064C16.794 4.308 13.118 2.188 8.691 2.188zm-2.93 4.38a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zm5.858 0a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">微信</span>
+                </button>
+                <button onclick="shareToSocial('wechat-moment')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(7,193,96,0.12);">
+                        <svg width="22" height="22" fill="none" stroke="#07C160" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r="1.5" fill="#07C160" stroke="none"></circle></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">朋友圈</span>
+                </button>
+                <button onclick="shareToSocial('weibo')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(230,22,45,0.12);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#E6162D"><path d="M10.098 20c-4.27 0-8.098-1.903-8.098-5.02 0-1.648.882-3.562 2.406-5.468C6.377 7.162 8.714 6 10.694 6c3.623 0 5.306 2.86 5.306 4.866 0 3.925-3.72 6.834-5.902 7.134-.546.074-.892-.26-.962-.647-.07-.388.152-.82.617-1.03.858-.383 2.347-1.487 2.347-3.516 0-1.188-.738-2.807-3.023-2.807-2.532 0-5.273 2.34-5.273 5.08 0 2.034 1.95 3.42 4.6 3.42.836 0 1.296-.09 2.025-.29.37-.105.628-.1.794.068.166.169.153.407-.032.69-.226.345-.657.533-1.126.658-.708.184-1.36.274-1.963.274z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">微博</span>
+                </button>
+                <button onclick="shareToSocial('qq')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(18,183,245,0.12);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#12B7F5"><path d="M12.003 2C7.56 2 4 5.152 4 9.26c0 2.096.876 3.986 2.295 5.372-.183.565-.444 1.15-.8 1.716-.688 1.076-.186 1.636.44 1.636.336 0 .744-.152 1.168-.392.72-.4 1.456-1.056 1.96-1.68.448.088.912.144 1.392.168-.48 1.104-.16 1.728.464 1.728.264 0 .584-.088.936-.28.72-.4 1.456-1.168 1.96-1.96.312.032.624.048.944.048 4.448 0 8.003-3.152 8.003-7.26C20.003 5.152 16.447 2 12.003 2z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">QQ</span>
+                </button>
+                <button onclick="shareToSocial('qzone')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(248,180,0,0.12);">
+                        <svg width="22" height="22" fill="#F8B400" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">QQ空间</span>
+                </button>
+                <button onclick="shareToSocial('douban')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(0,119,34,0.12);">
+                        <svg width="22" height="22" fill="#007722" viewBox="0 0 24 24"><path d="M3 3h18v2H3V3zm0 4h18v2H3V7zm0 4h18v2H3v-2zm6 4h12v2H9v-2z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">豆瓣</span>
+                </button>
+                <button onclick="shareToSocial('zhihu')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(0,102,255,0.12);">
+                        <svg width="22" height="22" fill="#0066FF" viewBox="0 0 24 24"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0H5.72zM8.5 6.5h2v4l2.5-4h2l-2.5 4.5L15 16h-2.5l-1.5-3.5-1 1.5V16h-2l.5-5L8.5 6.5zm7 0h3.5c.828 0 1.5.672 1.5 1.5v5c0 .828-.672 1.5-1.5 1.5H16v-1h1.5c.276 0 .5-.224.5-.5V8c0-.276-.224-.5-.5-.5H16.5c-.276 0-.5.224-.5.5v5.5H14V8c0-.828.672-1.5 1.5-1.5z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">知乎</span>
+                </button>
+                <button onclick="shareToSocial('xiaohongshu')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(254,44,85,0.12);">
+                        <svg width="22" height="22" fill="#FE2C55" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.5 14.5h-9a.75.75 0 0 1-.75-.75v-6a.75.75 0 0 1 .75-.75h1.5v-.75a2.25 2.25 0 0 1 2.25-2.25h1.5a2.25 2.25 0 0 1 2.25 2.25v.75h1.5a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-.75.75z"/></svg>
+                    </div>
+                    <span class="text-xs" style="color:var(--text-secondary);">小红书</span>
+                </button>
+            </div>
+            <!-- 复制链接 -->
+            <div class="flex items-center gap-2 rounded-xl p-3" style="background:var(--bg);border:1px solid rgba(255,255,255,0.06);">
+                <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-sm truncate focus:outline-none" style="color:var(--text-secondary);">
+                <button onclick="copyShareLink()" class="text-sm font-medium px-4 py-1.5 rounded-lg whitespace-nowrap" style="background:#58a6ff;color:#fff;">
+                    复制链接
+                </button>
+            </div>
+        </div>
+        <div class="h-6"></div>
+    </div>
+
+    <!-- ========== Toast 提示 ========== -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full shadow-xl text-sm z-[70]" style="background:rgba(0,0,0,0.8);color:#fff;"></div>
+
+    <!-- ========== 选中文字浮动笔记按钮 ========== -->
+    <div id="floatNoteBtn" class="fixed px-4 py-2 rounded-full shadow-xl text-sm font-medium z-[70] cursor-pointer"
+        style="background:#58a6ff;color:#fff;pointer-events:none;"
+        onclick="openNoteFromSelection()">
+        写笔记
+    </div>
+
+    <script>
+    // ========== 书籍数据 ==========
+    var chapters = [
+        {
+            id: 1,
+            title: '第一章 计算机系统漫游',
+            content: '<h3>1.1 信息就是位加上下文</h3><p>计算机系统中的所有信息——包括磁盘文件、内存中的程序、内存中的用户数据以及网络上传送的数据——都是由一串比特表示的。区分不同数据对象的唯一方法是我们用到这些数据时的上下文。例如，在不同的上下文中，一个同样的字节序列可能表示一个整数、浮点数、字符串或者机器指令。</p><h3>1.2 程序被其他程序翻译成不同的格式</h3><p>hello程序的生命周期是从一个高级语言程序开始的。高级语言程序更容易被程序员理解和编写，但实际上计算机只能理解低级的机器语言。因此，我们需要将高级语言程序翻译成机器语言。这个翻译过程是由编译系统完成的，它由几个阶段组成：预处理器、编译器、汇编器和链接器。</p><p>预处理器根据以字符#开头的命令，修改原始的C程序。例如，#include命令告诉预处理器读取系统头文件stdio.h的内容，并把它直接插入到程序文本中。接着编译器将文本文件hello.i翻译成文本文件hello.s，它包含一个汇编语言程序。</p><p>然后，汇编器将hello.s翻译成机器语言指令，把这些指令打包成一种叫做可重定位目标程序的格式，并将结果保存在目标文件hello.o中。最后，链接器将我们的hello.o与预编译的库函数（如printf）合并，得到最终的可执行文件。</p><h3>1.3 了解编译系统如何工作是大有益处的</h3><p>优化程序性能。现代编译器是成熟的工具，能够生成高效的机器代码。但是程序员仍然需要理解编译器的工作方式，以便编写出能够被编译器有效优化的代码。</p><p>理解链接时出现的错误。链接器是程序开发中经常被忽视的环节，但是链接时出现的错误往往是难以理解的。理解链接器的工作方式可以帮助程序员避免这类错误，或者至少能够更快地定位和修复它们。</p>'
+        },
+        {
+            id: 2,
+            title: '第二章 信息的表示和处理',
+            content: '<h3>2.1 信息存储</h3><p>大多数计算机使用8位的块，或者字节，作为最小的可寻址的内存单位。机器级程序将内存视为一个非常大的字节数组，称为虚拟内存。内存的每个字节都由一个唯一的数字来标识，称为它的地址，所有可能地址的集合就称为虚拟地址空间。</p><p>在C语言中，指针的值就是某个存储块的地址。C语言中每个指针都有一个相关联的类型，这个类型指示该指针指向的是哪一类对象。但是，指针本身的值就是一个地址，无论它指向的是整数、结构体还是其他什么数据类型。</p><h3>2.2 整数表示</h3><p>在计算机中，整数的表示方式有多种。无符号数使用传统的二进制表示法，可以表示非负数。而有符号数则使用补码表示法，可以表示正数和负数。补码表示法的一个重要特性是：对于相同的位模式，将其解释为无符号数和有符号数所得到的值可能不同。</p><p>整数运算的一个重要问题是溢出。对于无符号数加法，如果结果超出了表示范围，就会发生溢出，截断为最少的位数。对于有符号数加法，情况更为复杂，因为有符号数的溢出是未定义行为，编译器可以自由地做出任何假设。</p><h3>2.3 整数运算</h3><p>计算机使用有限的位来表示整数，因此整数运算与数学上的整数运算有所不同。最明显的区别是有限表示可能导致溢出。另一个重要的区别是，在大多数计算机上，整数乘法比整数加法慢得多。</p>'
+        },
+        {
+            id: 3,
+            title: '第三章 程序的机器级表示',
+            content: '<h3>3.1 历史观点</h3><p>Intel处理器系列的发展历程是一个非常有趣的故事。从1978年的8086开始，Intel处理器经历了80286、80386、80486、Pentium、Pentium Pro等多个阶段，每个阶段都在保持向后兼容的同时增加了新的特性。这种向后兼容性对于软件产业来说非常重要，因为它意味着为旧处理器编写的程序可以在新处理器上运行。</p><h3>3.2 程序编码</h3><p>编译器的任务就是将高级语言程序翻译成机器语言程序。在这个过程中，编译器需要考虑很多因素：代码的正确性、代码的执行效率、代码的大小等。为了生成高效的机器代码，编译器需要充分利用目标处理器的特性，如寄存器、流水线、缓存等。</p><p>汇编代码是机器代码的可读形式。每条汇编指令对应一条机器指令，但是使用助记符代替二进制编码。例如，mov指令表示数据传送，add指令表示加法运算，jmp指令表示跳转。</p><h3>3.3 数据格式</h3><p>Intel处理器使用多种数据格式。字节是8位的，字是16位的，双字是32位的，四字是64位的。由于是从16位体系结构进化而来，Intel使用术语"字"表示16位数据类型。大多数指令都支持字节、字、双字和四字操作。</p>'
+        },
+        {
+            id: 4,
+            title: '第四章 处理器体系结构',
+            content: '<h3>4.1 指令集体系结构</h3><p>处理器的设计是一个复杂而精妙的过程。一个处理器能理解的指令集合称为它的指令集体系结构（ISA）。ISA定义了处理器能执行的所有指令、每条指令的效果以及它们的编码方式。它是软件和硬件之间的契约：软件编写者只需要知道ISA就能编写正确的程序，而硬件设计者只需要按照ISA来实现处理器。</p><h3>4.2 逻辑设计和硬件控制语言</h3><p>现代处理器的设计使用硬件描述语言（HDL）来描述电路的行为。HDL允许设计师用类似于编程语言的方式来描述电路的逻辑功能，然后使用综合工具将HDL描述转换为实际的电路。</p><p>处理器的每个计算步骤都由时钟信号控制。时钟信号是一个周期性的信号，在每个时钟周期的上升沿，处理器执行一个或多个操作。时钟频率决定了处理器每秒钟能执行的操作数量。现代处理器的时钟频率可以达到几个GHz，即每秒几十亿次时钟周期。</p><h3>4.3 流水线</h3><p>流水线技术是提高处理器性能的关键技术之一。就像工厂的流水线一样，处理器的流水线将指令的执行过程分成多个阶段，每个阶段由不同的硬件单元完成。这样，多条指令可以同时处于不同的执行阶段，从而提高了处理器的吞吐量。</p>'
+        },
+        {
+            id: 5,
+            title: '第五章 优化程序性能',
+            content: '<h3>5.1 优化编译器的能力和局限性</h3><p>编译器在优化程序性能方面扮演着重要的角色。现代编译器能够自动完成许多优化，如常量折叠、公共子表达式消除、循环不变量外提、死代码消除等。但是，编译器的优化能力是有限制的。编译器必须保证优化不改变程序的行为，这意味着它不能对可能有副作用或依赖未定义行为的代码进行激进的优化。</p><h3>5.2 表示程序性能</h3><p>衡量程序性能的常用方法是使用时钟周期和CPI（每条指令的平均时钟周期数）。处理器性能可以用以下公式表示：处理器时间 = 指令数 × CPI × 时钟周期时间。因此，要提高处理器性能，可以从三个方面入手：减少指令数、降低CPI、缩短时钟周期。</p><h3>5.3 消除循环的低效率</h3><p>循环是程序中最耗时的部分之一。优化循环是提高程序性能的关键。常见的循环优化技术包括：循环展开、循环合并、循环分块、循环交换等。循环展开通过减少循环控制的开销来提高性能，循环合并通过增加每次迭代的工作量来提高指令级并行性。</p><p>除了编译器自动完成的优化外，程序员还可以通过选择合适的算法和数据结构来大幅提高程序性能。一个好的算法可以将时间复杂度从O(n²)降低到O(n log n)，而这对实际性能的影响可能比任何编译器优化都要大。</p>'
+        }
+    ];
+
+    // ========== 字体映射 ==========
+    var fontMap = {
+        'noto-serif':  "'Noto Serif SC', serif",
+        'serif':       "'SimSun', 'Songti SC', serif",
+        'kai':         "'KaiTi', 'STKaiti', serif",
+        'wenkai':      "'LXGW WenKai', serif",
+        'sans':        "'SimHei', 'Microsoft YaHei', sans-serif",
+        'noto-sans':   "'Noto Sans SC', sans-serif",
+        'fangsong':    "'FangSong', serif",
+        'mashan':      "'Ma Shan Zheng', cursive",
+        'xiaowei':     "'ZCOOL XiaoWei', serif"
+    };
+    var fontLabels = {
+        'noto-serif':  '思源宋体',
+        'serif':       '宋体',
+        'kai':         '楷体',
+        'wenkai':      '霞鹜文楷',
+        'sans':        '黑体',
+        'noto-sans':    '思源黑体',
+        'fangsong':    '仿宋',
+        'mashan':      '毛笔',
+        'xiaowei':     '站酷小薇'
+    };
+    var fontSizes = ['noto-serif','serif','kai','wenkai','sans','noto-sans','fangsong','mashan','xiaowei'];
+
+    // ========== 状态 ==========
+    var currentChapter = 0;
+    var fontSize = 18;
+    var lineHeight = 1.9;
+    var bookmarks = [];
+    var currentTheme = 'dark';
+    var currentFont = 'noto-serif';
+    var notes = [];
+    var uiVisible = true;
+    var lastScrollY = 0;
+    var isReading = false;
+    var readTimer = null;
+
+    // ========== 初始化 ==========
+    function init() {
+        var params = new URLSearchParams(window.location.search);
+        var ch = params.get('ch');
+        if (ch !== null) {
+            var num = parseInt(ch, 10);
+            if (num >= 1 && num <= chapters.length) currentChapter = num - 1;
+        }
+
+        var s;
+        s = localStorage.getItem('reader_fontSize');    if (s) fontSize = parseInt(s, 10);
+        s = localStorage.getItem('reader_lineHeight'); if (s) lineHeight = parseFloat(s);
+        s = localStorage.getItem('reader_theme');       if (s) currentTheme = s;
+        s = localStorage.getItem('reader_font');        if (s) currentFont = s;
+        s = localStorage.getItem('reader_bookmarks_csapp'); if (s) { try { bookmarks = JSON.parse(s); } catch(e){} }
+        s = localStorage.getItem('reader_notes_csapp');   if (s) { try { notes = JSON.parse(s); } catch(e){} }
+
+        document.body.className = 'theme-' + currentTheme;
+        document.getElementById('fontSizeSlider').value = fontSize;
+        document.getElementById('fontSizeLabel').textContent = fontSize;
+
+        renderFontGrid();
+        renderToc();
+        renderChapter();
+        applySettings();
+        renderNotes();
+        updateBookmarkBtn();
+        setupScrollBehavior();
+        setupTextSelection();
+    }
+
+    // ========== 渲染字体选项 ==========
+    function renderFontGrid() {
+        var grid = document.getElementById('fontGrid');
+        grid.innerHTML = '';
+        fontSizes.forEach(function(f) {
+            var btn = document.createElement('button');
+            btn.className = 'py-2 rounded-lg text-xs border transition-all setting-font-btn' +
+                (f === currentFont ? ' active' : '');
+            btn.style.cssText = 'border-color:rgba(255,255,255,0.1);color:var(--text-secondary);font-family:' + (fontMap[f] || fontMap['noto-serif']) + ';';
+            btn.textContent = fontLabels[f] || f;
+            btn.onclick = function() { setFont(f); };
+            grid.appendChild(btn);
+        });
+    }
+
+    function setFont(f) {
+        currentFont = f;
+        applySettings();
+        renderFontGrid();
+    }
+
+    function onFontSizeSlider(val) {
+        fontSize = parseInt(val, 10);
+        document.getElementById('fontSizeLabel').textContent = fontSize;
+        applySettings();
+    }
+
+    function setLineHeight(lh) {
+        lineHeight = lh;
+        applySettings();
+        updateLineHeightBtns();
+    }
+
+    function updateLineHeightBtns() {
+        document.querySelectorAll('.line-height-btn').forEach(function(b) {
+            var isActive = parseFloat(b.getAttribute('data-lh')) === lineHeight;
+            b.classList.toggle('active', isActive);
+            if (isActive) {
+                b.style.borderColor = '#58a6ff';
+                b.style.color = '#58a6ff';
+                b.style.background = 'rgba(88,166,255,0.12)';
+            } else {
+                b.style.borderColor = 'rgba(255,255,255,0.1)';
+                b.style.color = 'var(--text-secondary)';
+                b.style.background = 'transparent';
+            }
+        });
+    }
+
+    function setTheme(theme) {
+        currentTheme = theme;
+        document.body.className = 'theme-' + theme;
+        applySettings();
+        updateThemeBtns();
+    }
+
+    function updateThemeBtns() {
+        document.querySelectorAll('.theme-btn').forEach(function(b) {
+            b.classList.toggle('active', false);
+        });
+        var themes = ['dark','sepia','light','green'];
+        var idx = themes.indexOf(currentTheme);
+        if (idx >= 0) {
+            document.querySelectorAll('.theme-btn')[idx].classList.add('active');
+        }
+    }
+
+    // ========== 渲染章节 ==========
+    function renderChapter() {
+        var chapter = chapters[currentChapter];
+        document.title = chapter.title + ' - 智慧小喇叭';
+        document.getElementById('chapterTitle').textContent = chapter.title;
+        document.getElementById('chapterContent').innerHTML = chapter.content;
+        document.getElementById('topBarTitle').textContent = chapter.title;
+        document.getElementById('chapterIndicator').textContent = (currentChapter + 1) + '/' + chapters.length;
+
+        var prevBtn = document.getElementById('prevBtn');
+        var nextBtn = document.getElementById('nextBtn');
+        var prevTitle = document.getElementById('prevTitle');
+        var nextTitle = document.getElementById('nextTitle');
+
+        if (currentChapter > 0) {
+            prevTitle.textContent = chapters[currentChapter - 1].title;
+            prevBtn.style.opacity = '1';
+        } else {
+            prevTitle.textContent = '第一章';
+            prevBtn.style.opacity = '0.4';
+        }
+        if (currentChapter < chapters.length - 1) {
+            nextTitle.textContent = chapters[currentChapter + 1].title;
+            nextBtn.style.opacity = '1';
+        } else {
+            nextTitle.textContent = '最后一章';
+            nextBtn.style.opacity = '0.4';
+        }
+
+        document.getElementById('noteChapterLabel').textContent = chapter.title;
+        document.getElementById('noteCountLabel').textContent = '笔记' + (notes.length > 0 ? '(' + notes.length + ')' : '');
+
+        history.replaceState(null, '', '?ch=' + (currentChapter + 1));
+        updateTocHighlight();
+        updateBookmarkBtn();
+        window.scrollTo(0, 0);
+        document.getElementById('chapterTitle').classList.remove('chapter-fade-enter');
+        document.getElementById('chapterContent').classList.remove('chapter-fade-enter');
+        void document.getElementById('chapterTitle').offsetWidth;
+        document.getElementById('chapterTitle').classList.add('chapter-fade-enter');
+        document.getElementById('chapterContent').classList.add('chapter-fade-enter');
+    }
+
+    // ========== 章节切换 ==========
+    function goChapter(dir) {
+        if (dir === 'prev' && currentChapter > 0) {
+            currentChapter--;
+        } else if (dir === 'next' && currentChapter < chapters.length - 1) {
+            currentChapter++;
+        } else {
+            return;
+        }
+        renderChapter();
+        showUi();
+    }
+
+    // ========== 滚动行为（点击显示/隐藏 UI） ==========
+    function setupScrollBehavior() {
+        document.getElementById('readerMain').addEventListener('scroll', function(e) {
+            var el = e.target;
+            var scrollY = el.scrollTop;
+            var delta = scrollY - lastScrollY;
+
+            if (Math.abs(delta) < 5) return;
+
+            if (delta > 0 && scrollY > 60) {
+                // 向下滚动 → 隐藏 UI
+                hideUi();
+            } else if (delta < 0) {
+                // 向上滚动 → 显示 UI
+                showUi();
+            }
+            lastScrollY = scrollY;
+
+            // 阅读计时：停止滚动后 3 秒恢复 UI
+            clearTimeout(readTimer);
+            readTimer = setTimeout(hideUi, 3000);
+            isReading = true;
+        });
+
+        // 点击正文区域切换 UI
+        document.getElementById('readerMain').addEventListener('click', function(e) {
+            if (e.target.closest('#topBar') || e.target.closest('#bottomBar') ||
+                e.target.closest('#rightTools') || e.target.closest('#tocPanel') ||
+                e.target.closest('#notePanel') || e.target.closest('#AaPanel') ||
+                e.target.closest('#sharePanel') || e.target.closest('#floatNoteBtn') ||
+                e.target.closest('button') || e.target.closest('a') || e.target.closest('textarea') ||
+                e.target.closest('input') || e.target.closest('select')) return;
+
+            if (uiVisible) {
+                hideUi();
+            } else {
+                showUi();
+            }
+        });
+    }
+
+    function hideUi() {
+        if (!uiVisible) return;
+        uiVisible = false;
+        document.getElementById('topBar').classList.add('hidden');
+        document.getElementById('topBar').classList.remove('visible');
+        document.getElementById('bottomBar').classList.add('hidden');
+        document.getElementById('bottomBar').classList.remove('visible');
+        document.getElementById('rightTools').classList.add('hidden');
+        document.getElementById('rightTools').classList.remove('visible');
+    }
+
+    function showUi() {
+        if (uiVisible) return;
+        uiVisible = true;
+        clearTimeout(readTimer);
+        document.getElementById('topBar').classList.remove('hidden');
+        document.getElementById('topBar').classList.add('visible');
+        document.getElementById('bottomBar').classList.remove('hidden');
+        document.getElementById('bottomBar').classList.add('visible');
+        document.getElementById('rightTools').classList.remove('hidden');
+        document.getElementById('rightTools').classList.add('visible');
+    }
+
+    // ========== 目录 ==========
+    function renderToc() {
+        var list = document.getElementById('tocList');
+        list.innerHTML = '';
+        chapters.forEach(function(ch, i) {
+            var btn = document.createElement('button');
+            btn.className = 'w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all';
+            btn.style.cssText = i === currentChapter
+                ? 'background:rgba(88,166,255,0.15);color:#58a6ff;'
+                : 'color:var(--text-secondary);';
+            btn.textContent = ch.title;
+            btn.onclick = function() {
+                currentChapter = i;
+                renderChapter();
+                toggleToc();
+                showUi();
+            };
+            list.appendChild(btn);
+        });
+        renderBookmarks();
+    }
+
+    function updateTocHighlight() {
+        var items = document.getElementById('tocList').children;
+        for (var i = 0; i < items.length; i++) {
+            items[i].style.cssText = i === currentChapter
+                ? 'background:rgba(88,166,255,0.15);color:#58a6ff;'
+                : 'color:var(--text-secondary);';
+        }
+    }
+
+    function toggleToc() {
+        var panel = document.getElementById('tocPanel');
+        var overlay = document.getElementById('tocOverlay');
+        var isOpen = panel.classList.contains('open');
+        if (isOpen) {
+            panel.classList.remove('open');
+            overlay.classList.add('hidden');
+        } else {
+            renderToc();
+            closeAllPanels();
+            panel.classList.add('open');
+            overlay.classList.remove('hidden');
+        }
+    }
+
+    function closeAllPanels() {
+        ['tocPanel','notePanel','AaPanel','sharePanel'].forEach(function(id) {
+            document.getElementById(id).classList.remove('open');
+        });
+        ['tocOverlay','noteOverlay','AaOverlay','shareOverlay'].forEach(function(id) {
+            document.getElementById(id).classList.add('hidden');
+        });
+    }
+
+    function getShareUrl() {
+        var url = window.location.href;
+        if (url.indexOf('file://') === 0 || url.indexOf('localhost') > -1) {
+            return 'https://shiyun-knowledge.com' + window.location.pathname + window.location.search;
+        }
+        return url;
+    }
+
+    // ========== 笔记 ==========
+    function toggleNote() {
+        var panel = document.getElementById('notePanel');
+        var overlay = document.getElementById('noteOverlay');
+        var isOpen = panel.classList.contains('open');
+        if (isOpen) {
+            panel.classList.remove('open');
+            overlay.classList.add('hidden');
+        } else {
+            closeAllPanels();
+            panel.classList.add('open');
+            overlay.classList.remove('hidden');
+            showUi();
+        }
+    }
+
+    function addNote(text) {
+        var input = document.getElementById('noteInput');
+        var content = text || input.value.trim();
+        if (!content) { showToast('请输入笔记内容'); return; }
+        var note = {
+            id: Date.now(),
+            chapter: currentChapter,
+            chapterTitle: chapters[currentChapter].title,
+            content: content,
+            time: new Date().toLocaleString('zh-CN')
+        };
+        notes.unshift(note);
+        localStorage.setItem('reader_notes_csapp', JSON.stringify(notes));
+        input.value = '';
+        input.style.height = 'auto';
+        renderNotes();
+        document.getElementById('noteCountLabel').textContent = '笔记' + (notes.length > 0 ? '(' + notes.length + ')' : '');
+        showToast('笔记已保存');
+        hideFloatNoteBtn();
+    }
+
+    function deleteNote(id) {
+        notes = notes.filter(function(n) { return n.id !== id; });
+        localStorage.setItem('reader_notes_csapp', JSON.stringify(notes));
+        renderNotes();
+        document.getElementById('noteCountLabel').textContent = '笔记' + (notes.length > 0 ? '(' + notes.length + ')' : '');
+        showToast('笔记已删除');
+    }
+
+    function jumpToNoteChapter(chIdx) {
+        currentChapter = chIdx;
+        renderChapter();
+        toggleNote();
+    }
+
+    function renderNotes() {
+        var list = document.getElementById('noteList');
+        var empty = document.getElementById('noteEmpty');
+        var count = document.getElementById('noteCount');
+        count.textContent = '(' + notes.length + ')';
+        if (notes.length === 0) {
+            list.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+        }
+        empty.classList.add('hidden');
+        list.innerHTML = '';
+        notes.forEach(function(note) {
+            var div = document.createElement('div');
+            div.className = 'rounded-xl p-4 group';
+            div.style.cssText = 'background:var(--bg);border:1px solid rgba(255,255,255,0.05);';
+            div.innerHTML =
+                '<div class="flex items-start justify-between mb-2">' +
+                    '<span class="text-xs cursor-pointer truncate max-w-[60%]" style="color:#58a6ff;" onclick="jumpToNoteChapter(' + note.chapter + ')">' + escHtml(note.chapterTitle) + '</span>' +
+                    '<div class="flex items-center gap-2 flex-shrink-0">' +
+                        '<span class="text-xs" style="color:var(--text-secondary);opacity:0.5;">' + escHtml(note.time) + '</span>' +
+                        '<button onclick="deleteNote(' + note.id + ')" class="w-6 h-6 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style="color:var(--text-secondary);">' +
+                            '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+                '<p class="text-sm leading-relaxed" style="color:var(--text);">' + escHtml(note.content) + '</p>';
+            list.appendChild(div);
+        });
+    }
+
+    function escHtml(s) {
+        var d = document.createElement('div');
+        d.appendChild(document.createTextNode(s));
+        return d.innerHTML;
+    }
+
+    function autoResizeTextarea(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    // ========== 选中文字笔记 ==========
+    var _selectedText = '';
+
+    function setupTextSelection() {
+        document.addEventListener('mouseup', function(e) {
+            var sel = window.getSelection();
+            var text = sel.toString().trim();
+            var floatBtn = document.getElementById('floatNoteBtn');
+
+            if (text.length > 0 && text.length < 300 &&
+                !e.target.closest('#topBar') && !e.target.closest('#bottomBar') &&
+                !e.target.closest('#rightTools') && !e.target.closest('#tocPanel') &&
+                !e.target.closest('#notePanel') && !e.target.closest('#AaPanel') &&
+                !e.target.closest('#sharePanel')) {
+                var range = sel.getRangeAt(0);
+                var rect = range.getBoundingClientRect();
+                var btnW = 72;
+                var left = Math.max(8, Math.min(rect.left + rect.width / 2 - btnW / 2, window.innerWidth - btnW - 8));
+                floatBtn.style.left = left + 'px';
+                floatBtn.style.top = (rect.top - 40 + window.scrollY) + 'px';
+                floatBtn.classList.add('show');
+                _selectedText = text;
+            } else {
+                hideFloatNoteBtn();
+            }
+        });
+
+        document.addEventListener('mousedown', function(e) {
+            if (!e.target.closest('#floatNoteBtn')) {
+                hideFloatNoteBtn();
+            }
+        });
+    }
+
+    function hideFloatNoteBtn() {
+        document.getElementById('floatNoteBtn').classList.remove('show');
+        _selectedText = '';
+    }
+
+    function openNoteFromSelection() {
+        if (!_selectedText) return;
+        var input = document.getElementById('noteInput');
+        input.value = _selectedText;
+        autoResizeTextarea(input);
+        hideFloatNoteBtn();
+        toggleNote();
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    // ========== 书签 ==========
+    function toggleBookmark() {
+        var idx = bookmarks.indexOf(currentChapter);
+        var icon = document.getElementById('rightBookmarkIcon');
+        if (idx > -1) {
+            bookmarks.splice(idx, 1);
+            showToast('书签已移除');
+        } else {
+            bookmarks.push(currentChapter);
+            showToast('已添加书签');
+        }
+        localStorage.setItem('reader_bookmarks_csapp', JSON.stringify(bookmarks));
+        updateBookmarkBtn();
+        renderBookmarks();
+        icon.classList.remove('bookmark-pop');
+        void icon.offsetWidth;
+        icon.classList.add('bookmark-pop');
+    }
+
+    function updateBookmarkBtn() {
+        var icon = document.getElementById('rightBookmarkIcon');
+        var isBookmarked = bookmarks.indexOf(currentChapter) > -1;
+        icon.setAttribute('fill', isBookmarked ? '#58a6ff' : 'none');
+        icon.setAttribute('stroke', isBookmarked ? '#58a6ff' : 'currentColor');
+    }
+
+    function renderBookmarks() {
+        var container = document.getElementById('bookmarkList');
+        var items = document.getElementById('bookmarkItems');
+        if (bookmarks.length === 0) {
+            container.classList.add('hidden');
+            return;
+        }
+        container.classList.remove('hidden');
+        items.innerHTML = '';
+        bookmarks.forEach(function(chIdx) {
+            var div = document.createElement('button');
+            div.className = 'w-full text-left px-3 py-2 rounded-lg text-sm truncate transition-colors';
+            div.style.cssText = 'color:var(--text-secondary);';
+            div.textContent = chapters[chIdx].title;
+            div.onclick = function() {
+                currentChapter = chIdx;
+                renderChapter();
+                toggleToc();
+            };
+            items.appendChild(div);
+        });
+    }
+
+    // ========== Aa 设置面板 ==========
+    function toggleAa() {
+        var panel = document.getElementById('AaPanel');
+        var overlay = document.getElementById('AaOverlay');
+        var isOpen = panel.classList.contains('open');
+        if (isOpen) {
+            panel.classList.remove('open');
+            overlay.classList.add('hidden');
+        } else {
+            closeAllPanels();
+            updateLineHeightBtns();
+            updateThemeBtns();
+            panel.classList.add('open');
+            overlay.classList.remove('hidden');
+            showUi();
+        }
+    }
+
+    // ========== 分享 ==========
+    function closeShare() {
+        var panel = document.getElementById('sharePanel');
+        var overlay = document.getElementById('shareOverlay');
+        panel.classList.remove('open');
+        overlay.classList.add('hidden');
+    }
+
+    function toggleShare() {
+        var panel = document.getElementById('sharePanel');
+        var overlay = document.getElementById('shareOverlay');
+        var isOpen = panel.classList.contains('open');
+        if (isOpen) {
+            closeShare();
+        } else {
+            closeAllPanels();
+            document.getElementById('shareUrlInput').value = getShareUrl();
+            panel.classList.add('open');
+            overlay.classList.remove('hidden');
+            showUi();
+        }
+    }
+
+    function shareToSocial(platform) {
+        var url = encodeURIComponent(getShareUrl());
+        var title = encodeURIComponent(chapters[currentChapter].title + ' - 深入理解计算机系统 | 智慧小喇叭');
+        var desc = encodeURIComponent('在智慧小喇叭阅读《深入理解计算机系统》，分享我的读书笔记');
+
+        var urls = {
+            weibo:        'https://service.weibo.com/share/share.php?url=' + url + '&title=' + title,
+            qq:           'https://connect.qq.com/widget/shareqq/index.html?url=' + url + '&title=' + title + '&desc=' + desc,
+            qzone:        'https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=' + url + '&title=' + title + '&desc=' + desc,
+            douban:       'https://www.douban.com/share/service?url=' + url + '&name=' + title + '&text=' + desc,
+            zhihu:        'https://www.zhihu.com/share?url=' + url + '&title=' + title,
+            wechat:       'wechat',
+            'wechat-moment': 'wechat-moment',
+            xiaohongshu:  'xiaohongshu'
+        };
+
+        if (platform === 'wechat' || platform === 'wechat-moment') {
+            if (/MicroMessenger/i.test(navigator.userAgent)) {
+                showToast('请点击右上角 ··· 分享');
+            } else {
+                showToast('请复制链接后在微信中发送');
+                copyShareLink();
+            }
+        } else if (platform === 'xiaohongshu') {
+            showToast('请复制链接后在小红书粘贴分享');
+            copyShareLink();
+        } else if (urls[platform]) {
+            window.open(urls[platform], '_blank', 'width=600,height=500');
+            toggleShare();
+        }
+    }
+
+    function copyShareLink() {
+        var text = getShareUrl();
+        var btn = event.target;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                if (btn) { btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制链接'; }, 1500); }
+                showToast('链接已复制到剪贴板');
+            });
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;';
+            document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            if (btn) { btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制链接'; }, 1500); }
+            showToast('链接已复制到剪贴板');
+        }
+    }
+
+    // ========== 设置应用 ==========
+    function applySettings() {
+        var content = document.getElementById('chapterContent');
+        var title = document.getElementById('chapterTitle');
+        content.style.fontFamily = fontMap[currentFont] || fontMap['noto-serif'];
+        content.style.fontSize = fontSize + 'px';
+        content.style.lineHeight = lineHeight;
+        title.style.fontFamily = fontMap[currentFont] || fontMap['noto-serif'];
+
+        localStorage.setItem('reader_fontSize', fontSize);
+        localStorage.setItem('reader_lineHeight', lineHeight);
+        localStorage.setItem('reader_theme', currentTheme);
+        localStorage.setItem('reader_font', currentFont);
+    }
+
+    // ========== 进度条 ==========
+    function updateProgress() {
+        var el = document.getElementById('readerMain');
+        var scrollTop = el.scrollTop;
+        var docHeight = el.scrollHeight - el.clientHeight;
+        var pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        document.getElementById('progressBar').style.width = pct + '%';
+    }
+    document.getElementById('readerMain').addEventListener('scroll', updateProgress);
+
+    // ========== Toast ==========
+    function showToast(msg) {
+        var t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(function() { t.classList.remove('show'); }, 1800);
+    }
+
+    // ========== 键盘快捷键 ==========
+    document.addEventListener('keydown', function(e) {
+        if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')   { goChapter('prev'); showUi(); }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { goChapter('next'); showUi(); }
+        if (e.key === 'Escape') {
+            closeAllPanels();
+            showUi();
+        }
+        if (e.key === 'a' || e.key === 'A') toggleAa();
+        if (e.key === 'n' || e.key === 'N') toggleNote();
+    });
+
+    // ========== 微信 JS-SDK ==========
+    function initWxSDK() {
+        if (!/MicroMessenger/i.test(navigator.userAgent)) return;
+        fetch('/api/wx/signature?url=' + encodeURIComponent(window.location.href))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                wx.config({ debug: false, appId: data.appId, timestamp: data.timestamp,
+                    nonceStr: data.nonceStr, signature: data.signature,
+                    jsApiList: ['updateAppMessageShareData','updateTimelineShareData'] });
+                wx.ready(function() {
+                    var s = {
+                        title: chapters[currentChapter].title + ' - 深入理解计算机系统 | 智慧小喇叭',
+                        desc: '在智慧小喇叭阅读《深入理解计算机系统》，分享我的读书笔记',
+                        link: getShareUrl(),
+                        imgUrl: 'https://shiyun-knowledge.com/og-cover-csapp.jpg'
+                    };
+                    wx.updateAppMessageShareData(s);
+                    wx.updateTimelineShareData(s);
+                });
+            })
+            .catch(function() {});
+    }
+
+    // ========== 启动 ==========
+    init();
+    initWxSDK();
+    updateLineHeightBtns();
+    </script>
+</body>
+</html>

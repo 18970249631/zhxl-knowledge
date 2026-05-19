@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传书籍 - 智慧小喇叭知识平台</title>
+    <meta name="description" content="上传你的读书笔记和感悟，与千万读者一起成长">
+    <meta name="robots" content="noindex, nofollow">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        github: {
+                            900: '#0d1117',
+                            800: '#161b22',
+                            700: '#21262d',
+                            600: '#30363d',
+                            500: '#484f58',
+                            400: '#6e7681',
+                            300: '#8b949e',
+                            200: '#c9d1d9',
+                            100: '#f0f6fc',
+                        },
+                        accent: '#58a6ff',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 客户端文件解析库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif; }
+
+        /* 上传区域动画 */
+        .drop-zone {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .drop-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.3s;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(88,166,255,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .drop-zone:hover::before { opacity: 1; }
+        .drop-zone.dragging {
+            border-color: #58a6ff !important;
+            background: rgba(88,166,255,0.06) !important;
+            transform: scale(1.005);
+        }
+
+        /* 解析进度条 */
+        .parse-progress {
+            height: 3px;
+            background: linear-gradient(90deg, #58a6ff, #79c0ff, #58a6ff);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 2px;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* 章节列表 */
+        .chapter-item {
+            transition: all 0.2s;
+        }
+        .chapter-item:hover {
+            background: rgba(88,166,255,0.06);
+        }
+
+        /* 标签模式切换 */
+        .tab-btn {
+            transition: all 0.2s;
+            position: relative;
+        }
+        .tab-btn.active {
+            color: #58a6ff;
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #58a6ff;
+            border-radius: 1px;
+        }
+
+        /* 文件类型图标 */
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 9999;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 手动添加模式 - 极简表单 */
+        .simple-input {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #c9d1d9;
+            width: 100%;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .simple-input:focus {
+            border-color: #58a6ff;
+        }
+        .simple-input::placeholder {
+            color: #484f58;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+    </style>
+</head>
+<body class="bg-github-900 min-h-screen">
+    <!-- Toast 通知 -->
+    <div id="toast" class="toast">
+        <div class="bg-github-800 border border-github-700 rounded-lg px-5 py-3 flex items-center gap-3 shadow-xl">
+            <span id="toastIcon" class="text-lg"></span>
+            <span id="toastMsg" class="text-github-200 text-sm"></span>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="bg-github-800 border-b border-github-700 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-xl font-bold text-white hover:text-accent transition-colors">智慧小喇叭</a>
+                    <span class="text-github-600">/</span>
+                    <span class="text-github-300 text-sm">上传书籍</span>
+                </div>
+                <a href="index.html" class="text-github-400 hover:text-accent transition-colors text-sm flex items-center gap-1">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    返回首页
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+        <!-- 模式切换 -->
+        <div class="flex items-center gap-1 mb-8 border-b border-github-700">
+            <button class="tab-btn active px-4 py-3 text-sm font-medium text-github-300" onclick="switchMode('upload')" id="tabUpload">
+                <span class="flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    智能上传
+                </span>
+            </button>
+            <button class="tab-btn px-4 py-3 text-sm font-medium text-github-300" onclick="switchMode('manual')" id="tabManual">
+                <span class="flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    手动添加
+                </span>
+            </button>
+        </div>
+
+        <!-- ==================== 智能上传模式 ==================== -->
+        <div id="modeUpload">
+            <!-- 拖拽上传区 -->
+            <div id="dropZone" class="drop-zone border-2 border-dashed border-github-700 rounded-xl p-10 text-center cursor-pointer mb-6"
+                 onclick="document.getElementById('fileInput').click()">
+                <div id="dropContent">
+                    <div class="flex justify-center mb-4">
+                        <div class="w-16 h-16 rounded-2xl bg-github-800 flex items-center justify-center">
+                            <svg class="text-github-400" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="12" y1="18" x2="12" y2="12"/>
+                                <line x1="9" y1="15" x2="12" y2="12"/>
+                                <line x1="15" y1="15" x2="12" y2="12"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-github-300 text-lg mb-2">拖拽文件到这里，或点击选择</p>
+                    <p class="text-github-500 text-sm mb-4">支持 PDF、Word(docx)、PPT(pptx) 自动识别解析</p>
+                    <div class="flex justify-center gap-3">
+                        <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18V6l8 6z"/></svg>
+                            PDF
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h12l4 4v12H4V4z"/></svg>
+                            Word
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="2"/></svg>
+                            PPT
+                        </span>
+                    </div>
+                </div>
+                <!-- 文件选中后的状态 -->
+                <div id="dropFileSelected" class="hidden">
+                    <div class="flex items-center justify-center gap-4">
+                        <div id="fileTypeIcon" class="file-icon"></div>
+                        <div class="text-left">
+                            <p id="fileName" class="text-github-200 font-medium text-sm max-w-xs truncate"></p>
+                            <p id="fileMeta" class="text-github-500 text-xs mt-1"></p>
+                        </div>
+                        <button onclick="event.stopPropagation(); clearFile()" class="ml-2 text-github-500 hover:text-red-400 transition-colors p-1" title="移除文件">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" class="hidden" onchange="handleFileSelect(event)">
+            </div>
+
+            <!-- 解析进度 -->
+            <div id="parseProgress" class="hidden mb-6">
+                <div class="bg-github-800 border border-github-700 rounded-xl p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="parse-progress flex-1"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <p id="parseStatus" class="text-github-300 text-sm">正在解析文件内容...</p>
+                        <span id="parsePercent" class="text-accent text-sm font-mono">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 解析结果区 -->
+            <div id="parseResult" class="hidden space-y-6">
+                <!-- 自动识别的书籍信息 -->
+                <div class="bg-github-800 border border-github-700 rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="text-white font-semibold flex items-center gap-2">
+                            <svg class="text-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                            自动识别结果
+                        </h3>
+                        <span class="text-xs text-green-400 bg-green-400/10 px-2.5 py-1 rounded-full">已自动填充</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-github-400 mb-1.5">书名</label>
+                            <input type="text" id="autoTitle" class="simple-input" placeholder="从文件中自动提取">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-github-400 mb-1.5">作者</label>
+                            <input type="text" id="autoAuthor" class="simple-input" placeholder="从文件中自动提取">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-github-400 mb-1.5">分类</label>
+                            <select id="autoCategory" class="simple-input">
+                                <option value="">请选择分类</option>
+                                <option value="技术">技术</option>
+                                <option value="文学">文学</option>
+                                <option value="历史">历史</option>
+                                <option value="哲学">哲学</option>
+                                <option value="经济">经济</option>
+                                <option value="教育">教育</option>
+                                <option value="科学">科学</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-github-400 mb-1.5">标签</label>
+                            <input type="text" id="autoTags" class="simple-input" placeholder="用逗号分隔，如：编程,底层原理">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-xs text-github-400 mb-1.5">简介</label>
+                        <textarea id="autoSummary" rows="3" class="simple-input resize-y" placeholder="从文件中自动生成"></textarea>
+                    </div>
+                </div>
+
+                <!-- 封面上传 -->
+                <div class="bg-github-800 border border-github-700 rounded-xl p-6">
+                    <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                        <svg class="text-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        封面图片
+                    </h3>
+                    <div id="coverArea" class="flex items-start gap-5">
+                        <div id="coverPreview" class="w-28 h-40 rounded-lg bg-github-700 border border-github-600 flex items-center justify-center text-github-500 text-xs shrink-0 overflow-hidden">
+                            暂无封面
+                        </div>
+                        <div class="flex-1">
+                            <button onclick="document.getElementById('coverInput').click()" class="text-sm text-accent hover:text-blue-400 transition-colors flex items-center gap-1.5 mb-2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                上传封面
+                            </button>
+                            <p class="text-github-500 text-xs">支持 JPG/PNG，建议 800×1200，最大 5MB</p>
+                            <div id="pdfCoverHint" class="hidden mt-2">
+                                <button onclick="extractPdfCover()" class="text-xs text-github-400 hover:text-accent transition-colors flex items-center gap-1">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/></svg>
+                                    从PDF第一页提取封面
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="coverInput" accept="image/*" class="hidden" onchange="handleCoverSelect(event)">
+                    </div>
+                </div>
+
+                <!-- 章节结构预览 -->
+                <div class="bg-github-800 border border-github-700 rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-white font-semibold flex items-center gap-2">
+                            <svg class="text-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            章节结构
+                        </h3>
+                        <span id="chapterCount" class="text-xs text-github-400"></span>
+                    </div>
+                    <div id="chapterList" class="space-y-1 max-h-80 overflow-y-auto"></div>
+                </div>
+
+                <!-- 提交按钮 -->
+                <div class="flex items-center justify-between pt-2">
+                    <button onclick="saveDraft()" class="bg-github-700 hover:bg-github-600 text-github-300 font-medium py-2.5 px-6 rounded-lg transition-colors text-sm">
+                        保存草稿
+                    </button>
+                    <button onclick="publishBook()" class="bg-accent hover:bg-blue-600 text-white font-medium py-2.5 px-8 rounded-lg transition-colors text-sm flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        发布书籍
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 手动添加模式（极简） ==================== -->
+        <div id="modeManual" class="hidden">
+            <div class="bg-github-800 border border-github-700 rounded-xl p-8">
+                <p class="text-github-400 text-sm mb-6">快速添加一本书，只需填写基本信息即可</p>
+                <div class="space-y-5">
+                    <div>
+                        <input type="text" id="manualTitle" class="simple-input text-lg py-3" placeholder="书名 *" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="manualAuthor" class="simple-input" placeholder="作者">
+                        <select id="manualCategory" class="simple-input">
+                            <option value="">选择分类 *</option>
+                            <option value="技术">技术</option>
+                            <option value="文学">文学</option>
+                            <option value="历史">历史</option>
+                            <option value="哲学">哲学</option>
+                            <option value="经济">经济</option>
+                            <option value="教育">教育</option>
+                            <option value="科学">科学</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div>
+                        <textarea id="manualSummary" rows="3" class="simple-input resize-y" placeholder="简介（选填）"></textarea>
+                    </div>
+
+                    <!-- 封面 -->
+                    <div class="flex items-center gap-4">
+                        <div id="manualCoverPreview" class="w-20 h-28 rounded-lg bg-github-700 border border-github-600 flex items-center justify-center text-github-500 text-xs shrink-0 overflow-hidden">
+                            封面
+                        </div>
+                        <button onclick="document.getElementById('manualCoverInput').click()" class="text-sm text-accent hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            上传封面（选填）
+                        </button>
+                        <input type="file" id="manualCoverInput" accept="image/*" class="hidden" onchange="handleManualCover(event)">
+                    </div>
+
+                    <!-- 章节内容 - 手动输入 -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs text-github-400">章节内容</label>
+                            <button onclick="addManualChapter()" class="text-xs text-accent hover:text-blue-400 transition-colors flex items-center gap-1">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                添加章节
+                            </button>
+                        </div>
+                        <div id="manualChapters" class="space-y-3">
+                            <div class="chapter-manual flex gap-3 items-start">
+                                <input type="text" class="simple-input flex-shrink-0 w-40" placeholder="章节标题">
+                                <textarea rows="2" class="simple-input flex-1 resize-y" placeholder="章节内容（支持 Markdown）"></textarea>
+                                <button onclick="this.parentElement.remove()" class="text-github-500 hover:text-red-400 transition-colors p-2 shrink-0 mt-1" title="删除">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mt-8 pt-6 border-t border-github-700">
+                    <button onclick="saveDraft()" class="bg-github-700 hover:bg-github-600 text-github-300 font-medium py-2.5 px-6 rounded-lg transition-colors text-sm">
+                        保存草稿
+                    </button>
+                    <button onclick="publishManualBook()" class="bg-accent hover:bg-blue-600 text-white font-medium py-2.5 px-8 rounded-lg transition-colors text-sm flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        发布书籍
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ========== PDF.js 配置 ==========
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ========== 全局状态 ==========
+        var parsedData = null;      // 解析后的数据
+        var rawFile = null;         // 原始文件对象
+        var pdfDoc = null;          // PDF 文档实例
+        var coverDataUrl = null;    // 封面 DataURL
+
+        // ========== Toast 通知 ==========
+        function showToast(msg, type) {
+            var toast = document.getElementById('toast');
+            var icon = document.getElementById('toastIcon');
+            var msgEl = document.getElementById('toastMsg');
+            msgEl.textContent = msg;
+            if (type === 'success') icon.textContent = '✅';
+            else if (type === 'error') icon.textContent = '❌';
+            else icon.textContent = 'ℹ️';
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 3000);
+        }
+
+        // ========== 模式切换 ==========
+        function switchMode(mode) {
+            var upload = document.getElementById('modeUpload');
+            var manual = document.getElementById('modeManual');
+            var tabUpload = document.getElementById('tabUpload');
+            var tabManual = document.getElementById('tabManual');
+
+            if (mode === 'upload') {
+                upload.classList.remove('hidden');
+                manual.classList.add('hidden');
+                tabUpload.classList.add('active');
+                tabManual.classList.remove('active');
+            } else {
+                upload.classList.add('hidden');
+                manual.classList.remove('hidden');
+                tabUpload.classList.remove('active');
+                tabManual.classList.add('active');
+            }
+        }
+
+        // ========== 拖拽上传 ==========
+        var dropZone = document.getElementById('dropZone');
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('dragging');
+        });
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('dragging');
+        });
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('dragging');
+            var files = e.dataTransfer.files;
+            if (files.length > 0) processFile(files[0]);
+        });
+
+        // 鼠标跟随光效
+        dropZone.addEventListener('mousemove', function(e) {
+            var rect = dropZone.getBoundingClientRect();
+            dropZone.style.setProperty('--x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+            dropZone.style.setProperty('--y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+        });
+
+        function handleFileSelect(e) {
+            if (e.target.files && e.target.files[0]) {
+                processFile(e.target.files[0]);
+            }
+        }
+
+        // ========== 文件处理入口 ==========
+        function processFile(file) {
+            var ext = file.name.split('.').pop().toLowerCase();
+            var validExts = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
+
+            if (validExts.indexOf(ext) === -1) {
+                showToast('不支持的文件格式，请上传 PDF/Word/PPT 文件', 'error');
+                return;
+            }
+
+            rawFile = file;
+            showFileSelected(file, ext);
+            showParseProgress();
+
+            if (ext === 'pdf') {
+                parsePDF(file);
+            } else if (ext === 'docx' || ext === 'doc') {
+                parseWord(file);
+            } else if (ext === 'pptx' || ext === 'ppt') {
+                parsePPT(file);
+            }
+        }
+
+        function showFileSelected(file, ext) {
+            document.getElementById('dropContent').classList.add('hidden');
+            document.getElementById('dropFileSelected').classList.remove('hidden');
+            document.getElementById('dropZone').classList.remove('border-dashed');
+            document.getElementById('dropZone').classList.add('border-solid');
+            document.getElementById('dropZone').style.borderColor = '#21262d';
+
+            var name = document.getElementById('fileName');
+            var meta = document.getElementById('fileMeta');
+            var icon = document.getElementById('fileTypeIcon');
+
+            name.textContent = file.name;
+            meta.textContent = formatSize(file.size) + ' · ' + ext.toUpperCase() + ' 文件';
+
+            // 文件类型图标
+            if (ext === 'pdf') {
+                icon.className = 'file-icon bg-red-500/15 text-red-400';
+                icon.innerHTML = 'PDF';
+            } else if (ext === 'docx' || ext === 'doc') {
+                icon.className = 'file-icon bg-blue-500/15 text-blue-400';
+                icon.innerHTML = 'DOC';
+            } else {
+                icon.className = 'file-icon bg-orange-500/15 text-orange-400';
+                icon.innerHTML = 'PPT';
+            }
+        }
+
+        function clearFile() {
+            rawFile = null;
+            pdfDoc = null;
+            parsedData = null;
+            coverDataUrl = null;
+            document.getElementById('dropContent').classList.remove('hidden');
+            document.getElementById('dropFileSelected').classList.add('hidden');
+            document.getElementById('dropZone').classList.add('border-dashed');
+            document.getElementById('dropZone').classList.remove('border-solid');
+            document.getElementById('dropZone').style.borderColor = '';
+            document.getElementById('parseProgress').classList.add('hidden');
+            document.getElementById('parseResult').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+        }
+
+        function showParseProgress() {
+            document.getElementById('parseProgress').classList.remove('hidden');
+            document.getElementById('parseResult').classList.add('hidden');
+            updateProgress(10, '正在读取文件...');
+        }
+
+        function updateProgress(pct, status) {
+            document.getElementById('parsePercent').textContent = pct + '%';
+            document.getElementById('parseStatus').textContent = status;
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        // ========== PDF 解析 ==========
+        function parsePDF(file) {
+            updateProgress(20, '正在加载 PDF 引擎...');
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                updateProgress(30, '正在解析 PDF 结构...');
+                var typedArray = new Uint8Array(e.target.result);
+
+                pdfjsLib.getDocument({ data: typedArray }).promise.then(function(pdf) {
+                    pdfDoc = pdf;
+                    var totalPages = pdf.numPages;
+                    var title = '';
+                    var author = '';
+                    var chapters = [];
+                    var allText = '';
+
+                    // 获取元数据
+                    pdf.getMetadata().then(function(meta) {
+                        if (meta && meta.info) {
+                            title = meta.info.Title || '';
+                            author = meta.info.Author || '';
+                        }
+                    }).catch(function() {});
+
+                    // 逐页提取文本
+                    var pagePromises = [];
+                    for (var i = 1; i <= totalPages; i++) {
+                        (function(pageNum) {
+                            pagePromises.push(
+                                pdf.getPage(pageNum).then(function(page) {
+                                    return page.getTextContent().then(function(content) {
+                                        var pageText = content.items.map(function(item) { return item.str; }).join(' ');
+                                        var pct = 30 + Math.round((pageNum / totalPages) * 50);
+                                        updateProgress(pct, '正在解析第 ' + pageNum + '/' + totalPages + ' 页...');
+                                        return pageText;
+                                    });
+                                })
+                            );
+                        })(i);
+                    }
+
+                    Promise.all(pagePromises).then(function(pageTexts) {
+                        updateProgress(85, '正在整理章节结构...');
+                        allText = pageTexts.join('\n\n');
+
+                        // 智能识别章节
+                        chapters = extractChapters(allText, title || file.name.replace(/\.pdf$/i, ''));
+
+                        // 如果元数据没有标题，从内容推断
+                        if (!title) {
+                            title = inferTitle(allText) || file.name.replace(/\.pdf$/i, '');
+                        }
+
+                        parsedData = {
+                            title: title,
+                            author: author,
+                            content: allText,
+                            chapters: chapters,
+                            totalPages: totalPages,
+                            fileType: 'pdf'
+                        };
+
+                        updateProgress(100, '解析完成！');
+                        setTimeout(function() { showParseResult(); }, 500);
+                    });
+                }).catch(function(err) {
+                    showToast('PDF 解析失败: ' + err.message, 'error');
+                    document.getElementById('parseProgress').classList.add('hidden');
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ========== Word 解析 ==========
+        function parseWord(file) {
+            updateProgress(20, '正在读取 Word 文件...');
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                updateProgress(40, '正在解析 Word 文档...');
+
+                mammoth.convertToHtml({ arrayBuffer: e.target.result }).then(function(result) {
+                    updateProgress(70, '正在提取文本内容...');
+
+                    var html = result.value;
+                    var div = document.createElement('div');
+                    div.innerHTML = html;
+
+                    // 提取纯文本
+                    var allText = div.textContent || div.innerText;
+
+                    // 提取标题（从 h1/h2/h3）
+                    var chapters = [];
+                    var headings = div.querySelectorAll('h1, h2, h3');
+                    if (headings.length > 0) {
+                        headings.forEach(function(h, i) {
+                            chapters.push({
+                                index: i + 1,
+                                title: h.textContent.trim(),
+                                level: parseInt(h.tagName.replace('H', '')),
+                                content: '' // 实际内容需按标题分割
+                            });
+                        });
+                    } else {
+                        chapters = extractChapters(allText, file.name.replace(/\.docx?$/i, ''));
+                    }
+
+                    var title = '';
+                    // 尝试从第一个 h1 获取标题
+                    var firstH1 = div.querySelector('h1');
+                    if (firstH1) title = firstH1.textContent.trim();
+                    if (!title) title = inferTitle(allText) || file.name.replace(/\.docx?$/i, '');
+
+                    parsedData = {
+                        title: title,
+                        author: '',
+                        content: allText,
+                        chapters: chapters,
+                        totalPages: 0,
+                        fileType: 'word',
+                        html: html
+                    };
+
+                    updateProgress(100, '解析完成！');
+                    setTimeout(function() { showParseResult(); }, 500);
+
+                    if (result.messages.length > 0) {
+                        console.log('Mammoth warnings:', result.messages);
+                    }
+                }).catch(function(err) {
+                    showToast('Word 解析失败: ' + err.message, 'error');
+                    document.getElementById('parseProgress').classList.add('hidden');
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ========== PPT 解析 ==========
+        function parsePPT(file) {
+            updateProgress(20, '正在读取 PPT 文件...');
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                updateProgress(40, '正在解压 PPT 文件...');
+
+                JSZip.loadAsync(e.target.result).then(function(zip) {
+                    updateProgress(60, '正在解析幻灯片...');
+
+                    // 查找所有幻灯片
+                    var slideFiles = [];
+                    zip.forEach(function(path, entry) {
+                        if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
+                            slideFiles.push({ path: path, num: parseInt(path.match(/slide(\d+)/)[1]) });
+                        }
+                    });
+                    slideFiles.sort(function(a, b) { return a.num - b.num; });
+
+                    // 解析每页幻灯片文本
+                    var textPromises = slideFiles.map(function(sf) {
+                        return zip.file(sf.path).async('string').then(function(xml) {
+                            // 简单 XML 解析提取文本
+                            var texts = [];
+                            var regex = /<a:t>([^<]+)<\/a:t>/g;
+                            var match;
+                            while ((match = regex.exec(xml)) !== null) {
+                                texts.push(match[1]);
+                            }
+                            return texts.join(' ');
+                        });
+                    });
+
+                    Promise.all(textPromises).then(function(slides) {
+                        updateProgress(85, '正在整理内容结构...');
+
+                        var chapters = [];
+                        var allText = '';
+                        slides.forEach(function(text, i) {
+                            if (text.trim()) {
+                                // 第一页通常是标题页
+                                var slideTitle = i === 0 ? '标题页' : '第 ' + (i + 1) + ' 页';
+                                // 尝试提取每页第一行作为标题
+                                var lines = text.split(/\s+/).filter(function(l) { return l.trim(); });
+                                if (lines.length > 0 && lines[0].length < 50) {
+                                    slideTitle = lines[0];
+                                }
+                                chapters.push({
+                                    index: i + 1,
+                                    title: slideTitle,
+                                    content: text,
+                                    level: 1
+                                });
+                                allText += text + '\n\n';
+                            }
+                        });
+
+                        var title = chapters.length > 0 ? chapters[0].title : file.name.replace(/\.pptx?$/i, '');
+
+                        parsedData = {
+                            title: title,
+                            author: '',
+                            content: allText,
+                            chapters: chapters,
+                            totalPages: slides.length,
+                            fileType: 'ppt'
+                        };
+
+                        updateProgress(100, '解析完成！');
+                        setTimeout(function() { showParseResult(); }, 500);
+                    });
+                }).catch(function(err) {
+                    showToast('PPT 解析失败: ' + err.message, 'error');
+                    document.getElementById('parseProgress').classList.add('hidden');
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ========== 章节智能提取 ==========
+        function extractChapters(text, fallbackTitle) {
+            var chapters = [];
+            // 匹配常见章节模式
+            var patterns = [
+                /^第[一二三四五六七八九十百零\d]+[章节篇部卷]\s*.+/gm,
+                /^Chapter\s+\d+[:\s]*.+/gim,
+                /^\d+[\.\s]+\S.{0,50}/gm,
+                /^#{1,3}\s+.+/gm
+            ];
+
+            var matches = [];
+            for (var p = 0; p < patterns.length; p++) {
+                var regex = patterns[p];
+                var m;
+                while ((m = regex.exec(text)) !== null) {
+                    matches.push({
+                        index: m.index,
+                        text: m[0].replace(/^#+\s*/, '').trim(),
+                        pattern: p
+                    });
+                }
+                if (matches.length >= 3) break; // 找到足够匹配就停止
+            }
+
+            if (matches.length >= 2) {
+                for (var i = 0; i < matches.length; i++) {
+                    var start = matches[i].index;
+                    var end = i < matches.length - 1 ? matches[i + 1].index : text.length;
+                    var content = text.substring(start, end).replace(matches[i].text, '').trim();
+                    chapters.push({
+                        index: i + 1,
+                        title: matches[i].text.substring(0, 80),
+                        content: content.substring(0, 500),
+                        level: matches[i].pattern < 2 ? 1 : 2
+                    });
+                }
+            } else {
+                // 按段落分块（每 2000 字符一块）
+                var chunkSize = 2000;
+                var chunks = text.match(new RegExp('(.|[\n\r]){1,' + chunkSize + '}', 'g')) || [text];
+                for (var j = 0; j < chunks.length; j++) {
+                    var firstLine = chunks[j].split('\n').filter(function(l) { return l.trim(); })[0] || '';
+                    chapters.push({
+                        index: j + 1,
+                        title: firstLine.substring(0, 40) || '第 ' + (j + 1) + ' 节',
+                        content: chunks[j].substring(0, 300),
+                        level: 1
+                    });
+                }
+            }
+
+            return chapters;
+        }
+
+        function inferTitle(text) {
+            // 尝试从文本前 500 字符推断标题
+            var head = text.substring(0, 500);
+            var lines = head.split('\n').filter(function(l) { return l.trim(); });
+            if (lines.length > 0) {
+                var candidate = lines[0].trim();
+                if (candidate.length > 2 && candidate.length < 80) return candidate;
+            }
+            return '';
+        }
+
+        // ========== 显示解析结果 ==========
+        function showParseResult() {
+            document.getElementById('parseProgress').classList.add('hidden');
+            document.getElementById('parseResult').classList.remove('hidden');
+
+            // 填充表单
+            document.getElementById('autoTitle').value = parsedData.title || '';
+            document.getElementById('autoAuthor').value = parsedData.author || '';
+            document.getElementById('autoSummary').value = generateSummary(parsedData.content);
+
+            // PDF 封面提示
+            if (parsedData.fileType === 'pdf') {
+                document.getElementById('pdfCoverHint').classList.remove('hidden');
+            }
+
+            // 渲染章节列表
+            renderChapters(parsedData.chapters);
+        }
+
+        function generateSummary(text) {
+            if (!text) return '';
+            // 取前 200 字符作为简介
+            var clean = text.replace(/\s+/g, ' ').trim();
+            return clean.substring(0, 200) + (clean.length > 200 ? '...' : '');
+        }
+
+        function renderChapters(chapters) {
+            var list = document.getElementById('chapterList');
+            var count = document.getElementById('chapterCount');
+            list.innerHTML = '';
+            count.textContent = chapters.length + ' 个章节';
+
+            chapters.forEach(function(ch, i) {
+                var div = document.createElement('div');
+                div.className = 'chapter-item flex items-start gap-3 px-3 py-2.5 rounded-lg';
+                var indent = ch.level > 1 ? 'ml-6' : '';
+                div.innerHTML =
+                    '<span class="text-github-500 text-xs font-mono mt-1 shrink-0 w-6 text-right">' + ch.index + '</span>' +
+                    '<div class="flex-1 min-w-0 ' + indent + '">' +
+                        '<p class="text-github-200 text-sm truncate">' + escapeHtml(ch.title) + '</p>' +
+                        '<p class="text-github-500 text-xs truncate mt-0.5">' + escapeHtml(ch.content.substring(0, 80)) + '</p>' +
+                    '</div>' +
+                    '<span class="text-github-600 text-xs shrink-0 mt-1">' + (ch.content ? ch.content.length + '字' : '') + '</span>';
+                list.appendChild(div);
+            });
+        }
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        // ========== PDF 封面提取 ==========
+        function extractPdfCover() {
+            if (!pdfDoc) {
+                showToast('请先上传 PDF 文件', 'error');
+                return;
+            }
+            showToast('正在提取封面...', 'info');
+            pdfDoc.getPage(1).then(function(page) {
+                var scale = 1.5;
+                var viewport = page.getViewport({ scale: scale });
+                var canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                var ctx = canvas.getContext('2d');
+
+                page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function() {
+                    coverDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    var preview = document.getElementById('coverPreview');
+                    preview.innerHTML = '<img src="' + coverDataUrl + '" class="w-full h-full object-cover">';
+                    showToast('封面提取成功', 'success');
+                });
+            });
+        }
+
+        // ========== 封面上传 ==========
+        function handleCoverSelect(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('封面图片不能超过 5MB', 'error');
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                coverDataUrl = ev.target.result;
+                document.getElementById('coverPreview').innerHTML = '<img src="' + coverDataUrl + '" class="w-full h-full object-cover">';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleManualCover(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                document.getElementById('manualCoverPreview').innerHTML = '<img src="' + ev.target.result + '" class="w-full h-full object-cover">';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ========== 手动添加章节 ==========
+        function addManualChapter() {
+            var container = document.getElementById('manualChapters');
+            var div = document.createElement('div');
+            div.className = 'chapter-manual flex gap-3 items-start';
+            div.innerHTML =
+                '<input type="text" class="simple-input flex-shrink-0 w-40" placeholder="章节标题">' +
+                '<textarea rows="2" class="simple-input flex-1 resize-y" placeholder="章节内容（支持 Markdown）"></textarea>' +
+                '<button onclick="this.parentElement.remove()" class="text-github-500 hover:text-red-400 transition-colors p-2 shrink-0 mt-1" title="删除">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+                '</button>';
+            container.appendChild(div);
+        }
+
+        // ========== 发布书籍 ==========
+        function publishBook() {
+            var title = document.getElementById('autoTitle').value.trim();
+            var category = document.getElementById('autoCategory').value;
+
+            if (!title) {
+                showToast('请填写书名', 'error');
+                return;
+            }
+            if (!category) {
+                showToast('请选择分类', 'error');
+                return;
+            }
+
+            // 构建书籍数据
+            var bookData = {
+                title: title,
+                author: document.getElementById('autoAuthor').value.trim(),
+                category: category,
+                tags: document.getElementById('autoTags').value.trim(),
+                summary: document.getElementById('autoSummary').value.trim(),
+                chapters: parsedData ? parsedData.chapters : [],
+                content: parsedData ? parsedData.content : '',
+                cover: coverDataUrl,
+                fileType: parsedData ? parsedData.fileType : '',
+                createdAt: new Date().toISOString()
+            };
+
+            // 保存到 localStorage
+            var books = JSON.parse(localStorage.getItem('zhxl_books') || '[]');
+            bookData.id = books.length + 1;
+            books.push(bookData);
+            localStorage.setItem('zhxl_books', JSON.stringify(books));
+
+            showToast('书籍发布成功！', 'success');
+            setTimeout(function() {
+                window.location.href = 'book-detail.html?id=' + bookData.id;
+            }, 1200);
+        }
+
+        function publishManualBook() {
+            var title = document.getElementById('manualTitle').value.trim();
+            var category = document.getElementById('manualCategory').value;
+
+            if (!title) {
+                showToast('请填写书名', 'error');
+                return;
+            }
+            if (!category) {
+                showToast('请选择分类', 'error');
+                return;
+            }
+
+            // 收集章节
+            var chapters = [];
+            var chapterEls = document.querySelectorAll('.chapter-manual');
+            chapterEls.forEach(function(el, i) {
+                var inputs = el.querySelectorAll('input, textarea');
+                var chTitle = inputs[0] ? inputs[0].value.trim() : '';
+                var chContent = inputs[1] ? inputs[1].value.trim() : '';
+                if (chTitle || chContent) {
+                    chapters.push({
+                        index: i + 1,
+                        title: chTitle || '第 ' + (i + 1) + ' 章',
+                        content: chContent,
+                        level: 1
+                    });
+                }
+            });
+
+            var bookData = {
+                title: title,
+                author: document.getElementById('manualAuthor').value.trim(),
+                category: category,
+                summary: document.getElementById('manualSummary').value.trim(),
+                chapters: chapters,
+                content: chapters.map(function(c) { return c.content; }).join('\n\n'),
+                cover: null,
+                fileType: 'manual',
+                createdAt: new Date().toISOString()
+            };
+
+            var books = JSON.parse(localStorage.getItem('zhxl_books') || '[]');
+            bookData.id = books.length + 1;
+            books.push(bookData);
+            localStorage.setItem('zhxl_books', JSON.stringify(books));
+
+            showToast('书籍发布成功！', 'success');
+            setTimeout(function() {
+                window.location.href = 'book-detail.html?id=' + bookData.id;
+            }, 1200);
+        }
+
+        // ========== 保存草稿 ==========
+        function saveDraft() {
+            var draft = {
+                mode: document.getElementById('modeUpload').classList.contains('hidden') ? 'manual' : 'upload',
+                savedAt: new Date().toISOString()
+            };
+
+            if (draft.mode === 'upload' && parsedData) {
+                draft.title = document.getElementById('autoTitle').value;
+                draft.author = document.getElementById('autoAuthor').value;
+                draft.category = document.getElementById('autoCategory').value;
+                draft.tags = document.getElementById('autoTags').value;
+                draft.summary = document.getElementById('autoSummary').value;
+                draft.chapters = parsedData.chapters;
+            } else {
+                draft.title = document.getElementById('manualTitle').value;
+                draft.author = document.getElementById('manualAuthor').value;
+                draft.category = document.getElementById('manualCategory').value;
+                draft.summary = document.getElementById('manualSummary').value;
+            }
+
+            localStorage.setItem('zhxl_draft', JSON.stringify(draft));
+            showToast('草稿已保存', 'success');
+        }
+
+        // ========== 页面初始化：恢复草稿 ==========
+        (function() {
+            var draft = localStorage.getItem('zhxl_draft');
+            if (draft) {
+                try {
+                    var d = JSON.parse(draft);
+                    if (d.mode === 'manual') {
+                        switchMode('manual');
+                        if (d.title) document.getElementById('manualTitle').value = d.title;
+                        if (d.author) document.getElementById('manualAuthor').value = d.author;
+                        if (d.category) document.getElementById('manualCategory').value = d.category;
+                        if (d.summary) document.getElementById('manualSummary').value = d.summary;
+                    }
+                } catch(e) {}
+            }
+        })();
+    </script>
+</body>
+</html>
