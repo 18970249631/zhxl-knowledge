@@ -3,43 +3,43 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <!-- 首页 -->
   <url>
-    <loc>https://shiyun-knowledge.com/</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   
   <!-- 书籍列表页 -->
   <url>
-    <loc>https://shiyun-knowledge.com/books</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/books</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <!-- 感悟列表页 -->
   <url>
-    <loc>https://shiyun-knowledge.com/insights</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/insights</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <!-- 示例书籍详情页 -->
   <url>
-    <loc>https://shiyun-knowledge.com/book-detail.html?id=1</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/book-detail.html?id=1</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://shiyun-knowledge.com/book-detail.html?id=2</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/book-detail.html?id=2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://shiyun-knowledge.com/book-detail.html?id=3</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/book-detail.html?id=3</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://shiyun-knowledge.com/book-detail.html?id=4</loc>
+    <loc>https://18970249631.github.io/zhxl-knowledge/book-detail.html?id=4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>

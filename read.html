@@ -12,7 +12,7 @@
     <meta property="og:description" content="在智慧小喇叭阅读《深入理解计算机系统》，分享我的读书笔记">
     <meta property="og:type" content="article">
     <meta property="og:url" content="">
-    <meta property="og:image" content="https://shiyun-knowledge.com/og-cover-csapp.jpg">
+    <meta property="og:image" content="https://18970249631.github.io/zhxl-knowledge/og-cover-csapp.jpg">
 
     <!-- 微信 JS-SDK -->
     <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
@@ -893,7 +893,7 @@
     function getShareUrl() {
         var url = window.location.href;
         if (url.indexOf('file://') === 0 || url.indexOf('localhost') > -1) {
-            return 'https://shiyun-knowledge.com' + window.location.pathname + window.location.search;
+            return 'https://18970249631.github.io/zhxl-knowledge' + window.location.pathname + window.location.search;
         }
         return url;
     }
@@ -1241,7 +1241,7 @@
                         title: chapters[currentChapter].title + ' - 深入理解计算机系统 | 智慧小喇叭',
                         desc: '在智慧小喇叭阅读《深入理解计算机系统》，分享我的读书笔记',
                         link: getShareUrl(),
-                        imgUrl: 'https://shiyun-knowledge.com/og-cover-csapp.jpg'
+                        imgUrl: 'https://18970249631.github.io/zhxl-knowledge/og-cover-csapp.jpg'
                     };
                     wx.updateAppMessageShareData(s);
                     wx.updateTimelineShareData(s);

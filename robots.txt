@@ -1,5 +1,5 @@
 # robots.txt for 智慧小喇叭
-# https://shiyun-knowledge.com/
+# https://18970249631.github.io/zhxl-knowledge/
 
 User-agent: *
 Allow: /
@@ -9,7 +9,7 @@ Disallow: /admin/
 Disallow: /upload.html
 
 # 允许所有搜索引擎收录
-Sitemap: https://shiyun-knowledge.com/sitemap.xml
+Sitemap: https://18970249631.github.io/zhxl-knowledge/sitemap.xml
 
 # 百度搜索引擎优化
 User-agent: Baiduspider
